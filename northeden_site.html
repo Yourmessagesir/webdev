@@ -1,0 +1,1933 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>North Eden</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;0,900;1,400;1,600&family=EB+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════════════════
+   RESET & ROOT
+═══════════════════════════════════════════════ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --parchment:  #f5f0e6;
+  --cream:      #ede4ce;
+  --linen:      #ddd4bc;
+  --tan:        #b8864e;
+  --tan-light:  #d4a96a;
+  --olive:      #5a6b3a;
+  --olive-lt:   #7a8f55;
+  --olive-mist: #dde6c4;
+  --olive-deep: #3d4f22;
+  --sage:       #a3b080;
+  --bark:       #3d2b14;
+  --bark-mid:   #5c4020;
+  --bark-lt:    #8a6240;
+  --ocean:      #2e5f6e;
+  --ocean-lt:   #5a9aad;
+  --ocean-mist: #c8dfe6;
+  --sand:       #d4b896;
+
+  --ff-display: 'Playfair Display', serif;
+  --ff-body:    'EB Garamond', serif;
+  --ff-mono:    'DM Mono', monospace;
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--parchment);
+  color: var(--bark);
+  font-family: var(--ff-body);
+  overflow-x: hidden;
+  min-height: 100vh;
+}
+
+/* paper grain */
+body::before {
+  content: '';
+  position: fixed; inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='400' height='400' filter='url(%23n)' opacity='0.028'/%3E%3C/svg%3E");
+  pointer-events: none; z-index: 9999; mix-blend-mode: multiply;
+}
+
+/* ═══════════════════════════════════════════════
+   PAGE ROUTING
+═══════════════════════════════════════════════ */
+.page { display: none; }
+.page.active { display: block; }
+
+/* ═══════════════════════════════════════════════
+   NAV
+═══════════════════════════════════════════════ */
+nav {
+  position: fixed; top: 0; width: 100%; z-index: 500;
+  padding: 1.2rem 4rem;
+  display: flex; justify-content: space-between; align-items: center;
+  background: linear-gradient(to bottom, rgba(245,240,230,0.97) 60%, transparent);
+  transition: background 0.3s;
+}
+.nav-monogram { cursor: pointer; }
+.nav-monogram img {
+  height: 40px; width: auto;
+  filter: brightness(0) saturate(100%) invert(19%) sepia(35%) saturate(700%) hue-rotate(15deg) brightness(75%);
+  opacity: 0.82; transition: opacity 0.2s;
+}
+.nav-monogram img:hover { opacity: 1; }
+
+.nav-links { display: flex; gap: 2.2rem; list-style: none; align-items: center; }
+.nav-links a {
+  font-family: var(--ff-mono); font-size: 0.56rem; letter-spacing: 0.22em;
+  text-transform: uppercase; color: var(--bark-mid); text-decoration: none;
+  opacity: 0.7; transition: opacity 0.2s, color 0.2s; cursor: pointer;
+}
+.nav-links a:hover, .nav-links a.active { opacity: 1; color: var(--olive); }
+
+.nav-cta {
+  font-family: var(--ff-mono); font-size: 0.54rem; letter-spacing: 0.18em;
+  text-transform: uppercase; background: var(--olive); color: var(--parchment);
+  border: none; padding: 0.7rem 1.4rem; cursor: pointer;
+  transition: background 0.2s;
+}
+.nav-cta:hover { background: var(--bark); }
+
+/* mobile nav toggle */
+.nav-burger { display: none; flex-direction: column; gap: 5px; cursor: pointer; background: none; border: none; padding: 4px; }
+.nav-burger span { display: block; width: 22px; height: 1.5px; background: var(--bark); transition: all 0.3s; }
+
+/* ═══════════════════════════════════════════════
+   SHARED COMPONENTS
+═══════════════════════════════════════════════ */
+.eyebrow {
+  font-family: var(--ff-mono); font-size: 0.54rem; letter-spacing: 0.4em;
+  text-transform: uppercase; color: var(--olive); margin-bottom: 0.7rem;
+}
+.eyebrow.light { color: var(--sage); }
+.eyebrow.ocean { color: var(--ocean-lt); }
+
+h1, h2, h3 { font-family: var(--ff-display); line-height: 1.1; color: var(--bark); }
+h2.section-title { font-size: clamp(2rem, 4vw, 3.4rem); font-weight: 700; margin-bottom: 1.2rem; }
+h3.card-title { font-size: 1.15rem; font-weight: 600; margin-bottom: 0.5rem; }
+
+.section-body {
+  font-size: 1.1rem; line-height: 1.85; color: var(--bark-mid); max-width: 540px;
+}
+
+.btn {
+  font-family: var(--ff-mono); font-size: 0.56rem; letter-spacing: 0.2em;
+  text-transform: uppercase; text-decoration: none; padding: 0.9rem 2rem;
+  cursor: pointer; border: none; transition: all 0.28s; display: inline-block;
+}
+.btn-primary { background: var(--olive); color: var(--parchment); }
+.btn-primary:hover { background: var(--bark); transform: translateY(-2px); }
+.btn-outline { background: transparent; color: var(--bark-mid); border: 1px solid rgba(90,107,58,0.35); }
+.btn-outline:hover { border-color: var(--olive); color: var(--olive); transform: translateY(-2px); }
+.btn-outline-lt { background: transparent; color: rgba(245,240,230,0.75); border: 1px solid rgba(245,240,230,0.3); }
+.btn-outline-lt:hover { border-color: rgba(245,240,230,0.7); color: var(--parchment); }
+.btn-tan { background: var(--tan); color: var(--parchment); }
+.btn-tan:hover { background: var(--bark); transform: translateY(-2px); }
+.btn-ocean { background: var(--ocean); color: var(--parchment); }
+.btn-ocean:hover { background: #1e3f4a; transform: translateY(-2px); }
+
+.rule { display: flex; align-items: center; gap: 1rem; margin: 1.5rem 0; }
+.rule-line { height: 1px; flex: 1; background: linear-gradient(to right, transparent, var(--linen)); }
+.rule-line.r { background: linear-gradient(to left, transparent, var(--linen)); }
+.rule-diamond { width: 6px; height: 6px; background: var(--sage); transform: rotate(45deg); }
+
+/* ═══════════════════════════════════════════════
+   MARQUEE
+═══════════════════════════════════════════════ */
+.marquee-wrap {
+  border-top: 1px solid var(--linen); border-bottom: 1px solid var(--linen);
+  overflow: hidden; padding: 0.8rem 0; background: var(--olive-mist);
+}
+.marquee-track { display: flex; animation: marquee 40s linear infinite; width: max-content; }
+.marquee-item {
+  font-family: var(--ff-mono); font-size: 0.56rem; letter-spacing: 0.3em;
+  text-transform: uppercase; color: var(--olive); opacity: 0.72;
+  padding: 0 2.2rem; white-space: nowrap;
+}
+.msep { opacity: 0.35; padding: 0 0.3rem; color: var(--tan); }
+
+/* ═══════════════════════════════════════════════
+   FOOTER
+═══════════════════════════════════════════════ */
+footer {
+  background: var(--bark);
+  padding: 4rem 4rem 2rem;
+}
+.footer-grid {
+  display: grid; grid-template-columns: 1.5fr 1fr 1fr 1fr; gap: 3rem;
+  padding-bottom: 3rem; border-bottom: 1px solid rgba(245,240,230,0.1);
+  margin-bottom: 2rem;
+}
+.footer-brand img { height: 28px; filter: brightness(0) invert(1); opacity: 0.3; margin-bottom: 1rem; }
+.footer-brand p { font-size: 0.9rem; line-height: 1.7; color: rgba(245,240,230,0.35); font-style: italic; max-width: 220px; }
+.footer-col h4 {
+  font-family: var(--ff-mono); font-size: 0.52rem; letter-spacing: 0.3em;
+  text-transform: uppercase; color: var(--sage); margin-bottom: 1rem;
+}
+.footer-col ul { list-style: none; }
+.footer-col ul li { margin-bottom: 0.5rem; }
+.footer-col ul li a {
+  font-size: 0.9rem; color: rgba(245,240,230,0.3); text-decoration: none;
+  cursor: pointer; transition: color 0.2s;
+}
+.footer-col ul li a:hover { color: var(--sage); }
+.footer-base {
+  display: flex; justify-content: space-between; align-items: center;
+}
+.footer-base p { font-family: var(--ff-mono); font-size: 0.47rem; color: rgba(245,240,230,0.2); letter-spacing: 0.1em; }
+
+/* ═══════════════════════════════════════════════
+   ANIMATIONS
+═══════════════════════════════════════════════ */
+@keyframes fadeIn  { from { opacity:0; }   to { opacity:1; } }
+@keyframes fadeUp  { from { opacity:0; transform:translateY(18px); } to { opacity:1; transform:translateY(0); } }
+@keyframes fadeLeft { from { opacity:0; transform:translateX(-18px); } to { opacity:1; transform:translateX(0); } }
+@keyframes breathe {
+  0%,100% { transform:scale(1); filter:drop-shadow(0 4px 28px rgba(90,107,58,0.16)) drop-shadow(0 2px 8px rgba(61,43,20,0.08)); }
+  50%     { transform:scale(1.015); filter:drop-shadow(0 6px 42px rgba(90,107,58,0.26)) drop-shadow(0 3px 14px rgba(61,43,20,0.12)); }
+}
+@keyframes marquee { 0% { transform:translateX(0); } 100% { transform:translateX(-50%); } }
+@keyframes scrollPulse { 0%,100% { opacity:.4; } 50% { opacity:.9; } }
+@keyframes slowSpin { from { transform:rotate(0deg); } to { transform:rotate(360deg); } }
+@keyframes float { 0%,100% { transform:translateY(0); } 50% { transform:translateY(-8px); } }
+
+/* ═══════════════════════════════════════════════
+   PAGE: HOME
+═══════════════════════════════════════════════ */
+
+/* Hero */
+.hero {
+  min-height: 100vh; display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  position: relative; overflow: hidden; padding: 7rem 2rem 5rem;
+  background: var(--parchment);
+}
+.hero::before {
+  content: ''; position: absolute; inset: 0;
+  background-image:
+    linear-gradient(rgba(90,107,58,0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(90,107,58,0.045) 1px, transparent 1px);
+  background-size: 56px 56px;
+}
+.hero-glow {
+  position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%);
+  width: 700px; height: 700px;
+  background: radial-gradient(ellipse, rgba(184,134,78,0.12) 0%, rgba(90,107,58,0.06) 40%, transparent 70%);
+  pointer-events: none;
+}
+.hero-illus { position: relative; z-index: 2; margin-bottom: 1.8rem; animation: fadeIn 1.4s ease both; }
+.hero-illus img { width: min(280px,50vw); height: auto; animation: breathe 9s ease-in-out infinite; }
+.hero-title { position: relative; z-index: 2; text-align: center; animation: fadeUp 1s 0.35s ease both; opacity: 0; }
+.hero-title img {
+  width: min(500px,76vw); height: auto;
+  filter: brightness(0) saturate(100%) invert(19%) sepia(35%) saturate(700%) hue-rotate(15deg) brightness(75%);
+}
+.hero-tagline {
+  position: relative; z-index: 2;
+  font-family: var(--ff-body); font-size: 1rem; font-style: italic;
+  color: var(--olive); letter-spacing: 0.18em; margin-top: 0.9rem;
+  animation: fadeUp 1s 0.55s ease both; opacity: 0;
+}
+.hero-rule { position: relative; z-index: 2; animation: fadeUp 1s 0.7s ease both; opacity: 0; }
+.hero-cta { position: relative; z-index: 2; display: flex; gap: 1rem; animation: fadeUp 1s 0.85s ease both; opacity: 0; }
+.scroll-hint {
+  position: absolute; bottom: 2.5rem; left: 50%; transform: translateX(-50%);
+  z-index: 2; display: flex; flex-direction: column; align-items: center; gap: 0.5rem;
+  opacity: 0; animation: fadeIn 1s 2s ease forwards;
+}
+.scroll-hint span { font-family: var(--ff-mono); font-size: 0.47rem; letter-spacing: 0.35em; text-transform: uppercase; color: rgba(90,107,58,0.5); }
+.scroll-line { width: 1px; height: 38px; background: linear-gradient(to bottom, rgba(90,107,58,0.45), transparent); animation: scrollPulse 2s ease-in-out infinite; }
+
+/* Collections Overview */
+.collections-intro { padding: 6rem 4rem; max-width: 1280px; margin: 0 auto; }
+.collections-intro .section-body { max-width: 620px; }
+
+.collections-grid {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px;
+  margin-top: 3rem;
+}
+.coll-card {
+  position: relative; aspect-ratio: 4/5; overflow: hidden; cursor: pointer;
+  transition: transform 0.4s;
+}
+.coll-card:hover { z-index: 2; }
+.coll-bg {
+  position: absolute; inset: 0;
+  transition: transform 0.6s ease;
+}
+.coll-card:hover .coll-bg { transform: scale(1.04); }
+.coll-card-inner {
+  position: absolute; inset: 0; z-index: 2;
+  display: flex; flex-direction: column; justify-content: flex-end;
+  padding: 2rem 1.8rem;
+  background: linear-gradient(to top, rgba(61,43,20,0.9) 0%, rgba(61,43,20,0.15) 55%, transparent 100%);
+  transition: background 0.4s;
+}
+.coll-card:hover .coll-card-inner {
+  background: linear-gradient(to top, rgba(61,43,20,0.96) 0%, rgba(61,43,20,0.5) 60%, rgba(61,43,20,0.1) 100%);
+}
+.coll-tag { font-family: var(--ff-mono); font-size: 0.5rem; letter-spacing: 0.28em; text-transform: uppercase; color: var(--sage); margin-bottom: 0.4rem; }
+.coll-name { font-family: var(--ff-display); font-size: 1.3rem; font-weight: 700; color: var(--parchment); line-height: 1.2; }
+.coll-desc {
+  font-family: var(--ff-body); font-size: 0.9rem; font-style: italic;
+  color: rgba(245,240,230,0.6); margin-top: 0.4rem; line-height: 1.5;
+  max-height: 0; overflow: hidden; opacity: 0; transition: max-height 0.4s, opacity 0.3s;
+}
+.coll-card:hover .coll-desc { max-height: 60px; opacity: 1; }
+.coll-arrow {
+  position: absolute; top: 1.2rem; right: 1.2rem; z-index: 3;
+  width: 26px; height: 26px; border: 1px solid rgba(200,212,173,0.3);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.7rem; color: var(--olive-mist);
+  opacity: 0; transform: translateY(-4px); transition: all 0.3s;
+}
+.coll-card:hover .coll-arrow { opacity: 1; transform: translateY(0); }
+
+/* collection bg colours */
+.coll-fiction  .coll-bg { background: linear-gradient(145deg, #2a1e0c 0%, #3d2b14 100%); }
+.coll-coastal  .coll-bg { background: linear-gradient(145deg, #1a3a42 0%, #2e5f6e 100%); }
+.coll-children .coll-bg { background: linear-gradient(145deg, #3d5028 0%, #5a6b3a 100%); }
+.coll-games    .coll-bg { background: linear-gradient(145deg, #4a2e10 0%, #7a4e22 100%); }
+.coll-escape   .coll-bg { background: linear-gradient(145deg, #1e1a10 0%, #3a3018 100%); }
+.coll-art      .coll-bg { background: linear-gradient(145deg, #5a3a20 0%, #8a5e34 100%); }
+
+/* pattern overlays on collection cards */
+.coll-fiction .coll-bg::after  { content:''; position:absolute; inset:0; background-image: radial-gradient(circle at 30% 70%, rgba(184,134,78,0.15) 0%, transparent 60%); }
+.coll-coastal .coll-bg::after  { content:''; position:absolute; inset:0; background-image: radial-gradient(circle at 70% 30%, rgba(90,154,173,0.2) 0%, transparent 60%); }
+.coll-children .coll-bg::after { content:''; position:absolute; inset:0; background-image: radial-gradient(circle at 50% 80%, rgba(163,176,128,0.2) 0%, transparent 60%); }
+.coll-games .coll-bg::after    { content:''; position:absolute; inset:0; background-image: radial-gradient(circle at 20% 20%, rgba(184,134,78,0.18) 0%, transparent 55%); }
+.coll-escape .coll-bg::after   { content:''; position:absolute; inset:0; background-image: radial-gradient(circle at 80% 60%, rgba(184,134,78,0.12) 0%, transparent 50%); }
+.coll-art .coll-bg::after      { content:''; position:absolute; inset:0; background-image: radial-gradient(circle at 40% 20%, rgba(212,169,106,0.18) 0%, transparent 55%); }
+
+/* collection icons */
+.coll-icon {
+  position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%);
+  font-size: 5rem; opacity: 0.06; z-index: 1;
+  transition: opacity 0.4s, transform 0.5s;
+}
+.coll-card:hover .coll-icon { opacity: 0.1; transform: translate(-50%,-50%) scale(1.1); }
+
+/* About Strip */
+.about-strip {
+  background: var(--bark);
+  padding: 5rem 4rem;
+  display: grid; grid-template-columns: 1fr 1.2fr; gap: 5rem;
+  align-items: center;
+}
+.about-strip .eyebrow { color: var(--sage); }
+.about-strip h2 { color: var(--parchment); }
+.about-strip .section-body { color: rgba(245,240,230,0.6); max-width: 100%; }
+.about-strip-visual {
+  position: relative; aspect-ratio: 1; max-width: 340px; margin: 0 auto;
+  display: flex; align-items: center; justify-content: center;
+}
+.about-strip-ring {
+  position: absolute; inset: 0; border-radius: 50%;
+  border: 1px solid rgba(163,176,128,0.2);
+  animation: slowSpin 60s linear infinite;
+}
+.about-strip-ring::before {
+  content: ''; position: absolute; top: 20px; left: 20px; right: 20px; bottom: 20px;
+  border-radius: 50%; border: 1px solid rgba(163,176,128,0.1);
+}
+.about-strip-img { width: 60%; opacity: 0.18; filter: brightness(0) invert(1); position: relative; z-index: 2; }
+.about-strip-tagline {
+  font-family: var(--ff-display); font-size: 1rem; font-style: italic;
+  color: var(--tan); margin-top: 1.5rem; line-height: 1.6;
+}
+
+/* Featured Products */
+.featured-wrap { background: var(--cream); }
+.featured { padding: 6rem 4rem; max-width: 1280px; margin: 0 auto; }
+.featured-header { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 3rem; }
+.featured-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px; }
+
+.feat-card {
+  background: var(--parchment); padding: 1.8rem 1.5rem;
+  border-bottom: 2px solid transparent; transition: border-color 0.3s, transform 0.3s;
+  cursor: pointer;
+}
+.feat-card:hover { border-color: var(--olive); transform: translateY(-3px); }
+.feat-num { font-family: var(--ff-mono); font-size: 0.5rem; letter-spacing: 0.25em; color: var(--sage); margin-bottom: 0.8rem; }
+.feat-icon { font-size: 2rem; margin-bottom: 0.8rem; opacity: 0.7; }
+.feat-card h3 { font-family: var(--ff-display); font-size: 1rem; font-weight: 600; color: var(--bark); margin-bottom: 0.4rem; }
+.feat-card p { font-size: 0.9rem; line-height: 1.6; color: var(--bark-mid); font-style: italic; }
+.feat-tag {
+  display: inline-block; margin-top: 0.8rem;
+  font-family: var(--ff-mono); font-size: 0.48rem; letter-spacing: 0.2em; text-transform: uppercase;
+  color: var(--olive); background: var(--olive-mist); padding: 0.25rem 0.6rem;
+}
+
+/* Studio Process Strip */
+.process-wrap { background: var(--olive-mist); }
+.process { padding: 6rem 4rem; max-width: 1280px; margin: 0 auto; }
+.process-steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2rem; margin-top: 3rem; }
+.process-step { padding: 2rem; background: rgba(245,240,230,0.5); }
+.step-n { font-family: var(--ff-display); font-size: 3.5rem; font-weight: 700; color: rgba(90,107,58,0.18); line-height: 1; margin-bottom: 0.8rem; }
+.process-step h4 { font-family: var(--ff-display); font-size: 1rem; font-weight: 600; color: var(--bark); margin-bottom: 0.4rem; }
+.process-step p { font-size: 0.95rem; line-height: 1.7; color: var(--bark-mid); }
+
+/* Newsletter */
+.newsletter-wrap {
+  background: var(--bark); padding: 6rem 4rem; text-align: center; position: relative; overflow: hidden;
+}
+.newsletter-wrap::before {
+  content: ''; position: absolute; top: -60px; left: 50%; transform: translateX(-50%);
+  width: 700px; height: 500px;
+  background: radial-gradient(circle, rgba(90,107,58,0.2) 0%, transparent 65%);
+  pointer-events: none;
+}
+.newsletter-inner { position: relative; z-index: 2; max-width: 520px; margin: 0 auto; }
+.newsletter-inner h2 { color: var(--parchment); margin-bottom: 0.5rem; }
+.newsletter-inner p { font-size: 1rem; font-style: italic; color: rgba(245,240,230,0.5); margin-bottom: 2rem; }
+.nform { display: flex; max-width: 400px; margin: 0 auto; }
+.nform input {
+  flex: 1; background: rgba(245,240,230,0.08); border: 1px solid rgba(245,240,230,0.22);
+  border-right: none; color: var(--parchment); font-family: var(--ff-body); font-size: 1rem;
+  padding: 0.85rem 1.2rem; outline: none; transition: border-color 0.2s;
+}
+.nform input::placeholder { color: rgba(245,240,230,0.3); font-style: italic; }
+.nform input:focus { border-color: var(--sage); }
+.nform button {
+  font-family: var(--ff-mono); font-size: 0.52rem; letter-spacing: 0.18em; text-transform: uppercase;
+  background: var(--olive); color: var(--parchment); border: none; padding: 0.85rem 1.4rem;
+  cursor: pointer; transition: background 0.2s;
+}
+.nform button:hover { background: var(--olive-lt); }
+
+/* ═══════════════════════════════════════════════
+   PAGE: COLLECTIONS
+═══════════════════════════════════════════════ */
+.page-hero {
+  min-height: 42vh; display: flex; align-items: flex-end;
+  padding: 8rem 4rem 4rem; position: relative; overflow: hidden;
+  background: var(--bark);
+}
+.page-hero::before {
+  content: ''; position: absolute; inset: 0;
+  background-image: linear-gradient(rgba(184,134,78,0.04) 1px, transparent 1px), linear-gradient(90deg, rgba(184,134,78,0.04) 1px, transparent 1px);
+  background-size: 60px 60px;
+}
+.page-hero-glow {
+  position: absolute; inset: 0;
+  background: radial-gradient(ellipse at 20% 80%, rgba(90,107,58,0.2) 0%, transparent 60%);
+}
+.page-hero-content { position: relative; z-index: 2; }
+.page-hero h1 { font-family: var(--ff-display); font-size: clamp(2.5rem, 6vw, 5rem); font-weight: 700; color: var(--parchment); }
+.page-hero p { font-size: 1.1rem; font-style: italic; color: rgba(245,240,230,0.5); margin-top: 0.6rem; max-width: 520px; line-height: 1.7; }
+
+.collections-full { padding: 5rem 4rem; max-width: 1280px; margin: 0 auto; }
+
+.coll-section { display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: center; padding: 4rem 0; border-top: 1px solid var(--linen); }
+.coll-section:first-child { border-top: none; }
+.coll-section.reverse { direction: rtl; }
+.coll-section.reverse > * { direction: ltr; }
+
+.coll-section-visual {
+  aspect-ratio: 4/3; position: relative; overflow: hidden;
+  display: flex; align-items: center; justify-content: center;
+}
+.coll-section-bg { position: absolute; inset: 0; }
+.coll-section-icon { font-size: 8rem; opacity: 0.12; position: relative; z-index: 2; }
+.coll-section-text h2 { font-size: clamp(1.6rem, 3vw, 2.4rem); margin-bottom: 1rem; }
+.coll-section-text .section-body { margin-bottom: 1.5rem; }
+
+.product-pills { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 1.2rem 0; }
+.pill {
+  font-family: var(--ff-mono); font-size: 0.48rem; letter-spacing: 0.15em; text-transform: uppercase;
+  padding: 0.3rem 0.7rem; background: var(--olive-mist); color: var(--olive);
+  border: 1px solid rgba(90,107,58,0.2);
+}
+.pill.tan { background: rgba(184,134,78,0.12); color: var(--tan); border-color: rgba(184,134,78,0.25); }
+.pill.ocean { background: rgba(46,95,110,0.1); color: var(--ocean); border-color: rgba(46,95,110,0.2); }
+
+/* ═══════════════════════════════════════════════
+   PAGE: COASTAL
+═══════════════════════════════════════════════ */
+.coastal-hero {
+  min-height: 60vh; display: flex; align-items: flex-end;
+  padding: 8rem 4rem 4rem; position: relative; overflow: hidden;
+  background: linear-gradient(160deg, #1a3a42 0%, #0e2530 100%);
+}
+.coastal-hero::before {
+  content: ''; position: absolute; inset: 0;
+  background-image: linear-gradient(rgba(90,154,173,0.06) 1px, transparent 1px), linear-gradient(90deg, rgba(90,154,173,0.06) 1px, transparent 1px);
+  background-size: 50px 50px;
+}
+.coastal-wave {
+  position: absolute; bottom: 0; left: 0; right: 0; height: 120px; overflow: hidden;
+}
+.coastal-wave svg { position: absolute; bottom: 0; width: 100%; }
+
+.coastal-content { padding: 6rem 4rem; max-width: 1280px; margin: 0 auto; }
+.coastal-intro { display: grid; grid-template-columns: 1.2fr 1fr; gap: 5rem; align-items: center; margin-bottom: 5rem; }
+
+.coastal-stat-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 2px; margin-top: 3rem; }
+.coastal-stat {
+  background: var(--cream); padding: 2rem 1.5rem; text-align: center; border-top: 3px solid var(--ocean);
+}
+.coastal-stat .num { font-family: var(--ff-display); font-size: 2.2rem; font-weight: 700; color: var(--ocean); }
+.coastal-stat .label { font-family: var(--ff-mono); font-size: 0.5rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--bark-mid); margin-top: 0.3rem; }
+
+.coastal-products-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 1.5rem; }
+.coastal-prod-card {
+  background: var(--cream); padding: 1.8rem;
+  border-left: 3px solid transparent; transition: border-color 0.3s, transform 0.3s;
+}
+.coastal-prod-card:hover { border-color: var(--ocean); transform: translateX(4px); }
+.coastal-prod-card h4 { font-family: var(--ff-display); font-size: 1rem; font-weight: 600; color: var(--bark); margin-bottom: 0.4rem; }
+.coastal-prod-card p { font-size: 0.9rem; line-height: 1.65; color: var(--bark-mid); font-style: italic; }
+.coastal-prod-tag { font-family: var(--ff-mono); font-size: 0.46rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--ocean-lt); margin-bottom: 0.5rem; }
+
+.taranaki-strip {
+  background: var(--ocean); padding: 5rem 4rem;
+  display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: center;
+}
+.taranaki-strip h2 { color: var(--parchment); }
+.taranaki-strip .section-body { color: rgba(245,240,230,0.65); }
+.taranaki-strip .eyebrow { color: var(--ocean-lt); }
+
+/* ═══════════════════════════════════════════════
+   PAGE: CHILDREN'S
+═══════════════════════════════════════════════ */
+.children-hero {
+  min-height: 55vh; display: flex; align-items: flex-end;
+  padding: 8rem 4rem 4rem; position: relative; overflow: hidden;
+  background: linear-gradient(155deg, #3d5028 0%, #5a6b3a 60%, #4a7840 100%);
+}
+.children-hero::before {
+  content: ''; position: absolute; inset: 0;
+  background-image: radial-gradient(circle at 20% 80%, rgba(221,230,196,0.15) 0%, transparent 50%),
+                    radial-gradient(circle at 80% 20%, rgba(184,134,78,0.1) 0%, transparent 50%);
+}
+
+.children-content { padding: 6rem 4rem; max-width: 1280px; margin: 0 auto; }
+
+.books-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 2px; margin-top: 3rem; }
+.book-card {
+  aspect-ratio: 3/4; position: relative; overflow: hidden; cursor: pointer;
+  background: var(--cream);
+}
+.book-spine {
+  position: absolute; left: 0; top: 0; bottom: 0; width: 6px;
+  transition: width 0.3s;
+}
+.book-card:hover .book-spine { width: 8px; }
+.book-card-content {
+  padding: 2rem 1.5rem 1.5rem 2rem; height: 100%;
+  display: flex; flex-direction: column; justify-content: space-between;
+}
+.book-age { font-family: var(--ff-mono); font-size: 0.46rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--sage); }
+.book-title { font-family: var(--ff-display); font-size: 1.05rem; font-weight: 700; color: var(--bark); margin: 0.5rem 0 0.3rem; line-height: 1.3; }
+.book-desc { font-size: 0.88rem; font-style: italic; color: var(--bark-mid); line-height: 1.6; flex: 1; margin-top: 0.4rem; }
+.book-icon { font-size: 3.5rem; opacity: 0.15; margin-top: auto; text-align: right; }
+
+/* Play mat section */
+.playmat-section { background: var(--olive-mist); padding: 6rem 4rem; }
+.playmat-inner { max-width: 1280px; margin: 0 auto; }
+.playmat-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 1.5rem; margin-top: 3rem; }
+.playmat-card { background: var(--parchment); padding: 1.5rem; border-top: 3px solid var(--olive); }
+.playmat-card h4 { font-family: var(--ff-display); font-size: 0.95rem; font-weight: 600; color: var(--bark); margin-bottom: 0.4rem; }
+.playmat-card p { font-size: 0.85rem; line-height: 1.6; color: var(--bark-mid); }
+.playmat-icon { font-size: 1.8rem; margin-bottom: 0.7rem; opacity: 0.7; }
+
+/* ═══════════════════════════════════════════════
+   PAGE: EXPERIENCES (Escape / Puzzle)
+═══════════════════════════════════════════════ */
+.exp-hero {
+  min-height: 60vh; display: flex; align-items: flex-end;
+  padding: 8rem 4rem 4rem; position: relative; overflow: hidden;
+  background: linear-gradient(160deg, #1e1a10 0%, #2e2510 100%);
+}
+.exp-hero::before {
+  content: ''; position: absolute; inset: 0;
+  background-image: radial-gradient(circle at 70% 30%, rgba(184,134,78,0.08) 0%, transparent 50%),
+                    radial-gradient(circle at 20% 80%, rgba(90,107,58,0.08) 0%, transparent 50%);
+}
+
+.exp-content { padding: 6rem 4rem; max-width: 1280px; margin: 0 auto; }
+
+.exp-products { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; margin-top: 3rem; }
+.exp-card {
+  position: relative; padding: 3rem 2.5rem; overflow: hidden; cursor: pointer;
+  transition: transform 0.3s;
+}
+.exp-card:hover { transform: translateY(-4px); }
+.exp-card-1 { background: linear-gradient(145deg, #2a1e0c 0%, #3a2810 100%); }
+.exp-card-2 { background: linear-gradient(145deg, #1a2210 0%, #283518 100%); }
+.exp-card-3 { background: linear-gradient(145deg, #10181e 0%, #1a2830 100%); }
+.exp-card-4 { background: linear-gradient(145deg, #1e1a10 0%, #2e2510 100%); }
+.exp-card::before {
+  content: ''; position: absolute; inset: 0;
+  background: radial-gradient(circle at 80% 20%, rgba(184,134,78,0.08) 0%, transparent 60%);
+}
+.exp-card .eyebrow { position: relative; z-index: 2; color: var(--sage); }
+.exp-card h3 { font-family: var(--ff-display); font-size: 1.4rem; font-weight: 700; color: var(--parchment); margin-bottom: 0.6rem; position: relative; z-index: 2; }
+.exp-card p { font-size: 0.95rem; font-style: italic; color: rgba(245,240,230,0.5); line-height: 1.7; position: relative; z-index: 2; max-width: 340px; }
+.exp-card-detail { margin-top: 1.5rem; position: relative; z-index: 2; }
+.exp-detail-item { font-family: var(--ff-mono); font-size: 0.5rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--tan); opacity: 0.7; margin-bottom: 0.4rem; }
+.exp-card-num { position: absolute; bottom: 1.5rem; right: 2rem; font-family: var(--ff-display); font-size: 5rem; font-weight: 700; color: rgba(255,255,255,0.03); line-height: 1; z-index: 1; }
+
+.exp-how { padding: 5rem 4rem; background: var(--cream); }
+.exp-how-inner { max-width: 1280px; margin: 0 auto; }
+.exp-how-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 2rem; margin-top: 3rem; }
+.exp-how-step { text-align: center; padding: 2rem 1rem; }
+.exp-how-num { font-family: var(--ff-display); font-size: 3rem; font-weight: 700; color: var(--linen); margin-bottom: 0.5rem; }
+.exp-how-step h4 { font-family: var(--ff-display); font-size: 1rem; color: var(--bark); margin-bottom: 0.4rem; }
+.exp-how-step p { font-size: 0.9rem; line-height: 1.65; color: var(--bark-mid); font-style: italic; }
+
+/* ═══════════════════════════════════════════════
+   PAGE: STUDIO
+═══════════════════════════════════════════════ */
+.studio-hero {
+  min-height: 50vh; display: flex; align-items: flex-end;
+  padding: 8rem 4rem 4rem; position: relative; overflow: hidden;
+  background: var(--parchment);
+}
+.studio-hero::before {
+  content: ''; position: absolute; inset: 0;
+  background-image: linear-gradient(rgba(90,107,58,0.05) 1px, transparent 1px), linear-gradient(90deg, rgba(90,107,58,0.05) 1px, transparent 1px);
+  background-size: 56px 56px;
+}
+.studio-hero-glow { position: absolute; bottom: 0; left: 0; right: 0; height: 300px; background: linear-gradient(to top, var(--parchment), transparent); }
+
+.studio-content { padding: 5rem 4rem; max-width: 1280px; margin: 0 auto; }
+.studio-story { display: grid; grid-template-columns: 1fr 1fr; gap: 5rem; align-items: center; margin-bottom: 5rem; }
+.studio-story .section-body { margin-bottom: 1.2rem; }
+
+.studio-visual-wrap {
+  position: relative; aspect-ratio: 1; background: var(--cream); border: 1px solid var(--linen);
+  display: flex; align-items: center; justify-content: center;
+}
+.studio-visual-wrap::after {
+  content: ''; position: absolute; top: 12px; left: 12px; right: -12px; bottom: -12px;
+  border: 1px solid rgba(90,107,58,0.15); pointer-events: none;
+}
+.studio-visual-wrap img { width: 65%; opacity: 0.1; filter: brightness(0) saturate(100%) invert(38%) sepia(20%) saturate(500%) hue-rotate(58deg) brightness(65%); animation: slowSpin 90s linear infinite; }
+
+.studio-values { display: grid; grid-template-columns: repeat(3,1fr); gap: 2px; margin-bottom: 5rem; }
+.value-card { background: var(--cream); padding: 2.5rem 2rem; border-top: 3px solid var(--tan); }
+.value-card h4 { font-family: var(--ff-display); font-size: 1rem; font-weight: 600; color: var(--bark); margin-bottom: 0.5rem; }
+.value-card p { font-size: 0.95rem; line-height: 1.7; color: var(--bark-mid); }
+
+.studio-process-full { background: var(--olive-mist); padding: 5rem 4rem; }
+.studio-process-inner { max-width: 1280px; margin: 0 auto; }
+.process-timeline { margin-top: 3rem; }
+.timeline-item { display: grid; grid-template-columns: 80px 1fr; gap: 2rem; padding: 2rem 0; border-top: 1px solid rgba(90,107,58,0.2); }
+.timeline-item:first-child { border-top: none; }
+.timeline-num { font-family: var(--ff-display); font-size: 2.8rem; font-weight: 700; color: rgba(90,107,58,0.2); line-height: 1; padding-top: 0.2rem; }
+.timeline-content h4 { font-family: var(--ff-display); font-size: 1.05rem; font-weight: 600; color: var(--bark); margin-bottom: 0.4rem; }
+.timeline-content p { font-size: 1rem; line-height: 1.75; color: var(--bark-mid); }
+
+/* ═══════════════════════════════════════════════
+   PAGE: SHOP
+═══════════════════════════════════════════════ */
+.shop-hero {
+  min-height: 35vh; display: flex; align-items: flex-end;
+  padding: 8rem 4rem 3rem; position: relative;
+  background: var(--bark);
+}
+.shop-content { padding: 4rem 4rem; max-width: 1280px; margin: 0 auto; }
+.shop-filters { display: flex; gap: 0.8rem; margin-bottom: 3rem; flex-wrap: wrap; }
+.filter-btn {
+  font-family: var(--ff-mono); font-size: 0.52rem; letter-spacing: 0.18em; text-transform: uppercase;
+  padding: 0.6rem 1.2rem; background: transparent; border: 1px solid var(--linen);
+  color: var(--bark-mid); cursor: pointer; transition: all 0.2s;
+}
+.filter-btn:hover, .filter-btn.active { background: var(--olive); border-color: var(--olive); color: var(--parchment); }
+
+.shop-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 2px; }
+.shop-card { background: var(--cream); cursor: pointer; transition: transform 0.3s; }
+.shop-card:hover { transform: translateY(-4px); }
+.shop-card-img { aspect-ratio: 1; background: var(--linen); display: flex; align-items: center; justify-content: center; font-size: 3.5rem; opacity: 0.5; position: relative; overflow: hidden; }
+.shop-card-img-inner { transition: transform 0.4s; }
+.shop-card:hover .shop-card-img-inner { transform: scale(1.08); }
+.shop-card-info { padding: 1.2rem 1.2rem 1.5rem; }
+.shop-card-cat { font-family: var(--ff-mono); font-size: 0.46rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--sage); margin-bottom: 0.3rem; }
+.shop-card-name { font-family: var(--ff-display); font-size: 0.95rem; font-weight: 600; color: var(--bark); }
+.shop-card-price { font-family: var(--ff-mono); font-size: 0.58rem; color: var(--olive); margin-top: 0.4rem; }
+
+/* ═══════════════════════════════════════════════
+   PAGE: CONTACT
+═══════════════════════════════════════════════ */
+.contact-wrap { padding: 10rem 4rem 6rem; max-width: 900px; margin: 0 auto; }
+.contact-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5rem; align-items: start; }
+.contact-form-wrap h2 { margin-bottom: 0.5rem; }
+.contact-form-wrap .section-body { margin-bottom: 2rem; }
+
+.form-group { margin-bottom: 1.2rem; }
+.form-group label { font-family: var(--ff-mono); font-size: 0.52rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--olive); display: block; margin-bottom: 0.4rem; }
+.form-group input, .form-group textarea, .form-group select {
+  width: 100%; background: var(--cream); border: 1px solid var(--linen); border-bottom: 1px solid var(--bark-lt);
+  color: var(--bark); font-family: var(--ff-body); font-size: 1rem; padding: 0.75rem 1rem;
+  outline: none; transition: border-color 0.2s; resize: none; appearance: none;
+}
+.form-group input:focus, .form-group textarea:focus, .form-group select:focus { border-color: var(--olive); }
+.form-group textarea { height: 120px; }
+
+.contact-info h3 { font-family: var(--ff-display); font-size: 1.2rem; margin-bottom: 1.5rem; }
+.contact-info-item { margin-bottom: 1.5rem; }
+.contact-info-label { font-family: var(--ff-mono); font-size: 0.5rem; letter-spacing: 0.25em; text-transform: uppercase; color: var(--sage); margin-bottom: 0.2rem; }
+.contact-info-value { font-size: 1rem; line-height: 1.6; color: var(--bark-mid); }
+.contact-social { display: flex; gap: 1rem; margin-top: 2rem; flex-wrap: wrap; }
+.social-link { font-family: var(--ff-mono); font-size: 0.5rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--olive); text-decoration: none; border-bottom: 1px solid rgba(90,107,58,0.3); padding-bottom: 2px; }
+
+/* ═══════════════════════════════════════════════
+   RESPONSIVE
+═══════════════════════════════════════════════ */
+@media (max-width: 1024px) {
+  .collections-grid { grid-template-columns: repeat(2,1fr); }
+  .featured-grid { grid-template-columns: repeat(2,1fr); }
+  .process-steps { grid-template-columns: repeat(2,1fr); }
+  .footer-grid { grid-template-columns: 1fr 1fr; }
+  .coll-section { grid-template-columns: 1fr; gap: 2.5rem; }
+  .coll-section.reverse { direction: ltr; }
+  .coastal-intro { grid-template-columns: 1fr; }
+  .coastal-products-grid { grid-template-columns: repeat(2,1fr); }
+  .books-grid { grid-template-columns: repeat(2,1fr); }
+  .playmat-grid { grid-template-columns: repeat(2,1fr); }
+  .exp-products { grid-template-columns: 1fr; }
+  .studio-story { grid-template-columns: 1fr; }
+  .studio-values { grid-template-columns: 1fr; }
+  .about-strip { grid-template-columns: 1fr; }
+  .taranaki-strip { grid-template-columns: 1fr; }
+  .contact-grid { grid-template-columns: 1fr; }
+  .shop-grid { grid-template-columns: repeat(2,1fr); }
+}
+
+@media (max-width: 768px) {
+  nav { padding: 1rem 1.5rem; }
+  .nav-links { display: none; }
+  .nav-links.open { display: flex; flex-direction: column; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: var(--parchment); align-items: center; justify-content: center; gap: 2rem; z-index: 490; }
+  .nav-links.open a { font-size: 1rem; }
+  .nav-burger { display: flex; z-index: 510; }
+  .collections-grid { grid-template-columns: 1fr; }
+  .process-steps { grid-template-columns: 1fr; }
+  .footer-grid { grid-template-columns: 1fr; }
+  .collections-intro, .coastal-content, .children-content, .exp-content, .studio-content, .shop-content, .featured, .process { padding: 4rem 1.5rem; }
+  .page-hero, .coastal-hero, .children-hero, .exp-hero, .studio-hero, .shop-hero, .about-strip, .taranaki-strip, .playmat-section, .exp-how, .newsletter-wrap, .studio-process-full { padding-left: 1.5rem; padding-right: 1.5rem; }
+  .coastal-stat-grid { grid-template-columns: 1fr; }
+  .coastal-products-grid { grid-template-columns: 1fr; }
+  .books-grid { grid-template-columns: 1fr; }
+  .playmat-grid { grid-template-columns: 1fr; }
+  .exp-how-grid { grid-template-columns: 1fr; }
+  .studio-values { grid-template-columns: 1fr; }
+  .contact-wrap { padding: 8rem 1.5rem 4rem; }
+  .footer-base { flex-direction: column; gap: 1rem; text-align: center; }
+  footer { padding: 3rem 1.5rem 2rem; }
+  .shop-grid { grid-template-columns: repeat(2,1fr); }
+  .hero-cta { flex-direction: column; align-items: center; }
+}
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════ NAV ═══════════════════════════ -->
+<nav id="main-nav">
+  <div class="nav-monogram" onclick="showPage('home')">
+    <img src="/mnt/user-data/uploads/MONOTYPE_2x.png" alt="NE">
+  </div>
+  <ul class="nav-links" id="nav-links">
+    <li><a onclick="showPage('home')">Home</a></li>
+    <li><a onclick="showPage('collections')">Collections</a></li>
+    <li><a onclick="showPage('coastal')">Coastal</a></li>
+    <li><a onclick="showPage('children')">Children's</a></li>
+    <li><a onclick="showPage('experiences')">Experiences</a></li>
+    <li><a onclick="showPage('studio')">Studio</a></li>
+    <li><a onclick="showPage('shop')">Shop</a></li>
+    <li><a onclick="showPage('contact')">Contact</a></li>
+  </ul>
+  <button class="nav-burger" id="nav-burger" onclick="toggleNav()">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<!-- ═══════════════════════════════════════════════════════════
+     PAGE: HOME
+═══════════════════════════════════════════════════════════════ -->
+<div class="page active" id="page-home">
+
+  <!-- Hero -->
+  <div class="hero">
+    <div class="hero-glow"></div>
+    <div class="hero-illus">
+      <img src="/mnt/user-data/uploads/Screenshot_2026-02-24_at_11_06_10_AM.png" alt="North Eden Emblem">
+    </div>
+    <div class="hero-title">
+      <img src="/mnt/user-data/uploads/ALT_TITLE_2x.png" alt="North Eden">
+    </div>
+    <p class="hero-tagline">Fiction &nbsp;·&nbsp; Games &nbsp;·&nbsp; Coastal &nbsp;·&nbsp; Children's &nbsp;·&nbsp; Art &nbsp;·&nbsp; Print</p>
+    <div class="hero-rule rule">
+      <div class="rule-line"></div>
+      <div class="rule-diamond"></div>
+      <div class="rule-line r"></div>
+    </div>
+    <div class="hero-cta">
+      <button class="btn btn-primary" onclick="showPage('collections')">Explore Collections</button>
+      <button class="btn btn-outline" onclick="showPage('studio')">The Studio</button>
+    </div>
+    <div class="scroll-hint">
+      <span>Scroll</span>
+      <div class="scroll-line"></div>
+    </div>
+  </div>
+
+  <!-- Marquee -->
+  <div class="marquee-wrap">
+    <div class="marquee-track">
+      <span class="marquee-item">Fiction Novels</span><span class="marquee-item msep">✦</span>
+      <span class="marquee-item">Graphic Comics</span><span class="marquee-item msep">✦</span>
+      <span class="marquee-item">Board Games</span><span class="marquee-item msep">✦</span>
+      <span class="marquee-item">Card Games</span><span class="marquee-item msep">✦</span>
+      <span class="marquee-item">Escape Experiences</span><span class="marquee-item msep">✦</span>
+      <span class="marquee-item">Oracle Decks</span><span class="marquee-item msep">✦</span>
+      <span class="marquee-item">Coastal Prints</span><span class="marquee-item msep">✦</span>
+      <span class="marquee-item">Children's Books</span><span class="marquee-item msep">✦</span>
+      <span class="marquee-item">Screen Print Art</span><span class="marquee-item msep">✦</span>
+      <span class="marquee-item">Skateboard Deck Art</span><span class="marquee-item msep">✦</span>
+      <span class="marquee-item">Taranaki Made</span><span class="marquee-item msep">✦</span>
+      <span class="marquee-item">Hand Produced</span><span class="marquee-item msep">✦</span>
+      <span class="marquee-item">New Zealand Made</span><span class="marquee-item msep">✦</span>
+      <span class="marquee-item">Fiction Novels</span><span class="marquee-item msep">✦</span>
+      <span class="marquee-item">Graphic Comics</span><span class="marquee-item msep">✦</span>
+      <span class="marquee-item">Board Games</span><span class="marquee-item msep">✦</span>
+      <span class="marquee-item">Card Games</span><span class="marquee-item msep">✦</span>
+      <span class="marquee-item">Escape Experiences</span><span class="marquee-item msep">✦</span>
+      <span class="marquee-item">Oracle Decks</span><span class="marquee-item msep">✦</span>
+      <span class="marquee-item">Coastal Prints</span><span class="marquee-item msep">✦</span>
+      <span class="marquee-item">Children's Books</span><span class="marquee-item msep">✦</span>
+      <span class="marquee-item">Screen Print Art</span><span class="marquee-item msep">✦</span>
+      <span class="marquee-item">Skateboard Deck Art</span><span class="marquee-item msep">✦</span>
+      <span class="marquee-item">Taranaki Made</span><span class="marquee-item msep">✦</span>
+      <span class="marquee-item">Hand Produced</span><span class="marquee-item msep">✦</span>
+      <span class="marquee-item">New Zealand Made</span><span class="marquee-item msep">✦</span>
+    </div>
+  </div>
+
+  <!-- Collections Overview -->
+  <section class="collections-intro">
+    <p class="eyebrow">What We Make</p>
+    <h2 class="section-title">One Studio.<br>Many Worlds.</h2>
+    <p class="section-body">North Eden is an independent creative studio based in Taranaki, Aotearoa New Zealand. A single hand behind fiction, games, coastal art, children's books, and printed objects — everything conceived, illustrated, and produced in-house.</p>
+    <div class="rule" style="max-width:300px; margin: 2rem 0;">
+      <div class="rule-line"></div><div class="rule-diamond"></div><div class="rule-line r"></div>
+    </div>
+    <div class="collections-grid">
+      <div class="coll-card coll-fiction" onclick="showPage('collections')">
+        <div class="coll-bg"></div>
+        <div class="coll-icon">📖</div>
+        <div class="coll-arrow">↗</div>
+        <div class="coll-card-inner">
+          <span class="coll-tag">Collection 01</span>
+          <h3 class="coll-name">Fiction &amp; Narrative</h3>
+          <p class="coll-desc">Novels, comics, zines and lore books from strange corners of the imagination.</p>
+        </div>
+      </div>
+      <div class="coll-card coll-coastal" onclick="showPage('coastal')">
+        <div class="coll-bg"></div>
+        <div class="coll-icon">🌊</div>
+        <div class="coll-arrow">↗</div>
+        <div class="coll-card-inner">
+          <span class="coll-tag">Collection 02</span>
+          <h3 class="coll-name">Coastal &amp; Sea</h3>
+          <p class="coll-desc">Surf, fishing and ocean art rooted in the Taranaki coastline.</p>
+        </div>
+      </div>
+      <div class="coll-card coll-children" onclick="showPage('children')">
+        <div class="coll-bg"></div>
+        <div class="coll-icon">🌿</div>
+        <div class="coll-arrow">↗</div>
+        <div class="coll-card-inner">
+          <span class="coll-tag">Collection 03</span>
+          <h3 class="coll-name">Children's World</h3>
+          <p class="coll-desc">Picture books, play mats and nature kits for curious young minds.</p>
+        </div>
+      </div>
+      <div class="coll-card coll-games" onclick="showPage('collections')">
+        <div class="coll-bg"></div>
+        <div class="coll-icon">🎲</div>
+        <div class="coll-arrow">↗</div>
+        <div class="coll-card-inner">
+          <span class="coll-tag">Collection 04</span>
+          <h3 class="coll-name">Games &amp; Play</h3>
+          <p class="coll-desc">Tabletop RPGs, card games, board games and oracle decks.</p>
+        </div>
+      </div>
+      <div class="coll-card coll-escape" onclick="showPage('experiences')">
+        <div class="coll-bg"></div>
+        <div class="coll-icon">🗝️</div>
+        <div class="coll-arrow">↗</div>
+        <div class="coll-card-inner">
+          <span class="coll-tag">Collection 05</span>
+          <h3 class="coll-name">Escape Experiences</h3>
+          <p class="coll-desc">Mystery boxes, puzzle experiences and narrative mail adventures.</p>
+        </div>
+      </div>
+      <div class="coll-card coll-art" onclick="showPage('collections')">
+        <div class="coll-bg"></div>
+        <div class="coll-icon">🖨️</div>
+        <div class="coll-arrow">↗</div>
+        <div class="coll-card-inner">
+          <span class="coll-tag">Collection 06</span>
+          <h3 class="coll-name">Art &amp; Print</h3>
+          <p class="coll-desc">Illustrated wall art, deck panels, scrolls, and screen-printed objects.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- About Strip -->
+  <div class="about-strip">
+    <div>
+      <p class="eyebrow light">The Maker</p>
+      <h2 class="section-title" style="color:var(--parchment);">Taranaki-made.<br>Entirely in-house.</h2>
+      <p class="section-body">Everything made at North Eden is conceived, designed, illustrated, and produced by one person in New Plymouth, Taranaki. No outsourced production, no middlemen. From first sketch to final print, every piece carries the mark of where and how it was made.</p>
+      <p class="about-strip-tagline">"The name carries a deliberate tension — the cold north and the lost garden. That friction lives in everything made here."</p>
+      <div style="margin-top:2rem;">
+        <button class="btn btn-outline-lt" onclick="showPage('studio')">About the Studio</button>
+      </div>
+    </div>
+    <div class="about-strip-visual">
+      <div class="about-strip-ring"></div>
+      <img class="about-strip-img" src="/mnt/user-data/uploads/Screenshot_2026-02-24_at_11_06_10_AM.png" alt="">
+    </div>
+  </div>
+
+  <!-- Featured Products -->
+  <div class="featured-wrap">
+    <section class="featured">
+      <div class="featured-header">
+        <div>
+          <p class="eyebrow">Coming Soon</p>
+          <h2 class="section-title">First Releases</h2>
+        </div>
+        <button class="btn btn-outline" onclick="showPage('shop')">View Shop</button>
+      </div>
+      <div class="featured-grid">
+        <div class="feat-card" onclick="showPage('experiences')">
+          <div class="feat-num">01 · Escape Experience</div>
+          <div class="feat-icon">🗝️</div>
+          <h3>The Wreck Box</h3>
+          <p>A coastal maritime escape experience in a box. Fictional shipwreck mystery with illustrated charts, captain's log, and cipher artefacts.</p>
+          <span class="feat-tag">1–4 Players</span>
+        </div>
+        <div class="feat-card" onclick="showPage('collections')">
+          <div class="feat-num">02 · TTRPG Zine</div>
+          <div class="feat-icon">📜</div>
+          <h3>The Wandering Dark</h3>
+          <p>Inaugural tabletop roleplaying zine. A5, 24–32pp. Starter scenario, bestiary, and character sheets from the North Eden world.</p>
+          <span class="feat-tag">Kickstarter · Feb 2026</span>
+        </div>
+        <div class="feat-card" onclick="showPage('coastal')">
+          <div class="feat-num">03 · Wall Art</div>
+          <div class="feat-icon">🗺️</div>
+          <h3>Taranaki Surf Map</h3>
+          <p>Illustrated scroll map of Taranaki's surf breaks. Named, annotated, and printed on PVC canvas. The local collector piece.</p>
+          <span class="feat-tag">240mm Canvas Scroll</span>
+        </div>
+        <div class="feat-card" onclick="showPage('children')">
+          <div class="feat-num">04 · Picture Book</div>
+          <div class="feat-icon">🐟</div>
+          <h3>The Taniwha of Taranaki</h3>
+          <p>A coastal picture book for young readers. A misunderstood taniwha, a child, and the waters off New Plymouth.</p>
+          <span class="feat-tag">Ages 3–7 · 32pp</span>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Process Strip -->
+  <div class="process-wrap">
+    <section class="process">
+      <p class="eyebrow">How It's Made</p>
+      <h2 class="section-title">From Idea to Object</h2>
+      <div class="process-steps">
+        <div class="process-step">
+          <div class="step-n">01</div>
+          <h4>Concept &amp; World</h4>
+          <p>Every project begins with world-building — character, story, game systems, or visual language built from scratch.</p>
+        </div>
+        <div class="process-step">
+          <div class="step-n">02</div>
+          <h4>Illustration &amp; Design</h4>
+          <p>Art direction and illustration handled entirely in-house. Built for both screen and print production from the first stroke.</p>
+        </div>
+        <div class="process-step">
+          <div class="step-n">03</div>
+          <h4>Print &amp; Produce</h4>
+          <p>Production on professional machines — books, game components, scrolls, screen prints, and deck art panels.</p>
+        </div>
+        <div class="process-step">
+          <div class="step-n">04</div>
+          <h4>Ship &amp; Sell</h4>
+          <p>Direct from the studio in New Plymouth to your door. Every order packed and shipped by hand.</p>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Newsletter -->
+  <div class="newsletter-wrap">
+    <div class="newsletter-inner">
+      <p class="eyebrow light">Stay in the Loop</p>
+      <h2 class="section-title">Follow the Work</h2>
+      <p>New releases, early access, and studio updates — straight to your inbox. No noise, just new things worth knowing about.</p>
+      <div class="nform">
+        <input type="email" placeholder="Your email address">
+        <button type="button">Subscribe</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer>
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <img src="/mnt/user-data/uploads/ALT_TITLE_2x.png" alt="North Eden">
+        <p>An independent creative studio in New Plymouth, Taranaki, Aotearoa New Zealand. Everything made in-house.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Collections</h4>
+        <ul>
+          <li><a onclick="showPage('collections')">Fiction &amp; Narrative</a></li>
+          <li><a onclick="showPage('coastal')">Coastal &amp; Sea</a></li>
+          <li><a onclick="showPage('children')">Children's World</a></li>
+          <li><a onclick="showPage('collections')">Games &amp; Play</a></li>
+          <li><a onclick="showPage('experiences')">Escape Experiences</a></li>
+          <li><a onclick="showPage('collections')">Art &amp; Print</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Studio</h4>
+        <ul>
+          <li><a onclick="showPage('studio')">About</a></li>
+          <li><a onclick="showPage('studio')">Process</a></li>
+          <li><a onclick="showPage('shop')">Shop</a></li>
+          <li><a onclick="showPage('contact')">Contact</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Find Us</h4>
+        <ul>
+          <li><a>Instagram</a></li>
+          <li><a>Itch.io</a></li>
+          <li><a>Kickstarter</a></li>
+          <li><a>Etsy</a></li>
+          <li><a>northeden.co.nz</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-base">
+      <p>© 2026 North Eden · New Plymouth, Taranaki, Aotearoa NZ</p>
+      <p>northeden.co.nz</p>
+    </div>
+  </footer>
+
+</div><!-- /page-home -->
+
+<!-- ═══════════════════════════════════════════════════════════
+     PAGE: COLLECTIONS
+═══════════════════════════════════════════════════════════════ -->
+<div class="page" id="page-collections">
+  <div class="page-hero">
+    <div class="page-hero-glow"></div>
+    <div class="page-hero-content">
+      <p class="eyebrow light">What We Make</p>
+      <h1>Collections</h1>
+      <p>Six collections, one studio. Fiction to fishing, games to children's books — all produced in-house in New Plymouth, Taranaki.</p>
+    </div>
+  </div>
+
+  <div class="collections-full">
+
+    <div class="coll-section">
+      <div class="coll-section-visual">
+        <div class="coll-section-bg" style="background:linear-gradient(145deg,#2a1e0c,#3d2b14);width:100%;height:100%;display:flex;align-items:center;justify-content:center;">
+          <span class="coll-section-icon">📖</span>
+        </div>
+      </div>
+      <div class="coll-section-text">
+        <p class="eyebrow">Collection 01</p>
+        <h2>Fiction &amp; Narrative</h2>
+        <p class="section-body">Long-form novels, graphic comics, illustrated zines, and lore books. Dark literary fiction built from the North Eden world — strange, mythic, and Aotearoa-rooted.</p>
+        <div class="product-pills">
+          <span class="pill">Debut Novel</span>
+          <span class="pill">Graphic Comics</span>
+          <span class="pill">TTRPG Zines</span>
+          <span class="pill">Short Story Collection</span>
+          <span class="pill">Lore / Art Book</span>
+          <span class="pill">Solo Journaling RPG</span>
+        </div>
+        <button class="btn btn-outline" style="margin-top:1rem;">Coming Soon</button>
+      </div>
+    </div>
+
+    <div class="coll-section reverse">
+      <div class="coll-section-visual">
+        <div class="coll-section-bg" style="background:linear-gradient(145deg,#1a3a42,#2e5f6e);width:100%;height:100%;display:flex;align-items:center;justify-content:center;">
+          <span class="coll-section-icon">🌊</span>
+        </div>
+      </div>
+      <div class="coll-section-text">
+        <p class="eyebrow">Collection 02</p>
+        <h2>Coastal &amp; Sea</h2>
+        <p class="section-body">Rooted in the Taranaki coastline. Surf break maps, fish species prints, tide chart scrolls, and coastal wall art for the fishing, surfing, and ocean-loving community of New Plymouth and beyond.</p>
+        <div class="product-pills">
+          <span class="pill ocean">Surf Break Map</span>
+          <span class="pill ocean">Fish Species Prints</span>
+          <span class="pill ocean">Tide Chart Scrolls</span>
+          <span class="pill ocean">Bathymetric Chart</span>
+          <span class="pill ocean">Fishing Card Game</span>
+          <span class="pill ocean">Coastal Oracle Deck</span>
+        </div>
+        <button class="btn btn-ocean" style="margin-top:1rem;" onclick="showPage('coastal')">Explore Coastal</button>
+      </div>
+    </div>
+
+    <div class="coll-section">
+      <div class="coll-section-visual">
+        <div class="coll-section-bg" style="background:linear-gradient(145deg,#3d5028,#5a6b3a);width:100%;height:100%;display:flex;align-items:center;justify-content:center;">
+          <span class="coll-section-icon">🌿</span>
+        </div>
+      </div>
+      <div class="coll-section-text">
+        <p class="eyebrow">Collection 03</p>
+        <h2>Children's World</h2>
+        <p class="section-body">Picture books, PVC canvas play mats, nature activity kits, and outdoor games for curious young minds. Locally-set stories and nature-play products rooted in the Taranaki coast.</p>
+        <div class="product-pills">
+          <span class="pill">Picture Books</span>
+          <span class="pill">Nature Play Mats</span>
+          <span class="pill">Growth Charts</span>
+          <span class="pill">Scavenger Hunt Mats</span>
+          <span class="pill">Outdoor Games</span>
+          <span class="pill">Activity Card Sets</span>
+        </div>
+        <button class="btn btn-primary" style="margin-top:1rem;" onclick="showPage('children')">Explore Children's</button>
+      </div>
+    </div>
+
+    <div class="coll-section reverse">
+      <div class="coll-section-visual">
+        <div class="coll-section-bg" style="background:linear-gradient(145deg,#4a2e10,#7a4e22);width:100%;height:100%;display:flex;align-items:center;justify-content:center;">
+          <span class="coll-section-icon">🎲</span>
+        </div>
+      </div>
+      <div class="coll-section-text">
+        <p class="eyebrow">Collection 04</p>
+        <h2>Games &amp; Play</h2>
+        <p class="section-body">Tabletop RPG zines, standalone card games, board games, oracle decks, and puzzle experiences. Designed, illustrated, and produced entirely in-house.</p>
+        <div class="product-pills">
+          <span class="pill tan">TTRPG Zine</span>
+          <span class="pill tan">Oracle Deck</span>
+          <span class="pill tan">Card Game</span>
+          <span class="pill tan">Board Game</span>
+          <span class="pill tan">Solo RPG</span>
+          <span class="pill tan">Print-and-Play PDF</span>
+        </div>
+        <button class="btn btn-tan" style="margin-top:1rem;">Coming Soon</button>
+      </div>
+    </div>
+
+    <div class="coll-section">
+      <div class="coll-section-visual">
+        <div class="coll-section-bg" style="background:linear-gradient(145deg,#1e1a10,#3a3018);width:100%;height:100%;display:flex;align-items:center;justify-content:center;">
+          <span class="coll-section-icon">🗝️</span>
+        </div>
+      </div>
+      <div class="coll-section-text">
+        <p class="eyebrow">Collection 05</p>
+        <h2>Escape Experiences</h2>
+        <p class="section-body">Narrative puzzle boxes, mystery-by-mail adventures, and immersive escape experiences you can open at your kitchen table. Physical artefacts, illustrated documents, cipher keys, and stories that unfold as you solve.</p>
+        <div class="product-pills">
+          <span class="pill">Escape Box</span>
+          <span class="pill">Mystery by Mail</span>
+          <span class="pill">Children's Letters</span>
+          <span class="pill">Puzzle Experience</span>
+          <span class="pill">TTRPG Hybrid</span>
+        </div>
+        <button class="btn btn-outline" style="margin-top:1rem;" onclick="showPage('experiences')">Explore Experiences</button>
+      </div>
+    </div>
+
+    <div class="coll-section reverse">
+      <div class="coll-section-visual">
+        <div class="coll-section-bg" style="background:linear-gradient(145deg,#5a3a20,#8a5e34);width:100%;height:100%;display:flex;align-items:center;justify-content:center;">
+          <span class="coll-section-icon">🖨️</span>
+        </div>
+      </div>
+      <div class="coll-section-text">
+        <p class="eyebrow">Collection 06</p>
+        <h2>Art &amp; Print</h2>
+        <p class="section-body">Screen-printed skateboard deck panels, illustrated wall art, PVC canvas scrolls, art prints, and printed objects. Limited editions, signed and numbered. The tactile end of the studio.</p>
+        <div class="product-pills">
+          <span class="pill tan">Deck Art Panels</span>
+          <span class="pill tan">Wall Art Prints</span>
+          <span class="pill tan">Canvas Scrolls</span>
+          <span class="pill tan">Stickers &amp; Patches</span>
+          <span class="pill tan">Apparel</span>
+          <span class="pill tan">Greeting Cards</span>
+        </div>
+        <button class="btn btn-outline" style="margin-top:1rem;" onclick="showPage('shop')">View Shop</button>
+      </div>
+    </div>
+
+  </div>
+  <!-- reuse newsletter + footer -->
+  <div class="newsletter-wrap">
+    <div class="newsletter-inner">
+      <p class="eyebrow light">Stay in the Loop</p>
+      <h2 class="section-title">Follow the Work</h2>
+      <p>New releases, early access, and studio updates — straight to your inbox.</p>
+      <div class="nform"><input type="email" placeholder="Your email address"><button>Subscribe</button></div>
+    </div>
+  </div>
+  <footer>
+    <div class="footer-grid">
+      <div class="footer-brand"><img src="/mnt/user-data/uploads/ALT_TITLE_2x.png" alt="North Eden"><p>Independent creative studio, New Plymouth, Taranaki, NZ.</p></div>
+      <div class="footer-col"><h4>Collections</h4><ul><li><a onclick="showPage('collections')">All Collections</a></li><li><a onclick="showPage('coastal')">Coastal</a></li><li><a onclick="showPage('children')">Children's</a></li><li><a onclick="showPage('experiences')">Experiences</a></li></ul></div>
+      <div class="footer-col"><h4>Studio</h4><ul><li><a onclick="showPage('studio')">About</a></li><li><a onclick="showPage('shop')">Shop</a></li><li><a onclick="showPage('contact')">Contact</a></li></ul></div>
+      <div class="footer-col"><h4>Find Us</h4><ul><li><a>Instagram</a></li><li><a>Itch.io</a></li><li><a>Kickstarter</a></li><li><a>Etsy</a></li></ul></div>
+    </div>
+    <div class="footer-base"><p>© 2026 North Eden · New Plymouth, Taranaki, Aotearoa NZ</p><p>northeden.co.nz</p></div>
+  </footer>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     PAGE: COASTAL
+═══════════════════════════════════════════════════════════════ -->
+<div class="page" id="page-coastal">
+  <div class="coastal-hero">
+    <div style="position:absolute;inset:0;background-image:linear-gradient(rgba(90,154,173,0.06) 1px,transparent 1px),linear-gradient(90deg,rgba(90,154,173,0.06) 1px,transparent 1px);background-size:50px 50px;"></div>
+    <div style="position:relative;z-index:2;">
+      <p class="eyebrow ocean">Collection 02</p>
+      <h1 style="font-family:var(--ff-display);font-size:clamp(2.5rem,6vw,5rem);font-weight:700;color:var(--parchment);">Coastal &amp; Sea</h1>
+      <p style="font-size:1.1rem;font-style:italic;color:rgba(245,240,230,0.5);margin-top:0.6rem;max-width:520px;line-height:1.7;">Art, prints, and objects rooted in the Taranaki coastline — for the surf, fishing, and ocean community of New Plymouth and beyond.</p>
+    </div>
+    <div class="coastal-wave">
+      <svg viewBox="0 0 1440 120" fill="none" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none">
+        <path d="M0,60 C180,100 360,20 540,60 C720,100 900,20 1080,60 C1260,100 1380,40 1440,60 L1440,120 L0,120 Z" fill="#f5f0e6" opacity="0.08"/>
+        <path d="M0,80 C200,40 400,100 600,70 C800,40 1000,90 1200,65 C1320,50 1400,75 1440,80 L1440,120 L0,120 Z" fill="#f5f0e6" opacity="0.06"/>
+      </svg>
+    </div>
+  </div>
+
+  <div class="coastal-content">
+    <div class="coastal-intro">
+      <div>
+        <p class="eyebrow">Taranaki Rooted</p>
+        <h2 class="section-title">The Sea at the Edge of the Mountain</h2>
+        <p class="section-body">New Plymouth sits where Mt Taranaki meets the Tasman Sea. The coastal collection is illustrated field guide art for this specific stretch of ocean — its surf breaks, fish species, tide rhythms, and salt-worn character.</p>
+        <p class="section-body" style="margin-top:1rem;">Produced by someone who lives here. Made for the people who fish it, surf it, and know it by name.</p>
+        <div style="margin-top:1.5rem;display:flex;gap:1rem;flex-wrap:wrap;">
+          <button class="btn btn-ocean">View Prints</button>
+          <button class="btn btn-outline">View Scrolls</button>
+        </div>
+      </div>
+      <div>
+        <div class="coastal-stat-grid">
+          <div class="coastal-stat"><div class="num">12+</div><div class="label">Named surf breaks</div></div>
+          <div class="coastal-stat"><div class="num">30+</div><div class="label">NZ fish species</div></div>
+          <div class="coastal-stat"><div class="num">50m</div><div class="label">PVC canvas in stock</div></div>
+        </div>
+      </div>
+    </div>
+
+    <p class="eyebrow" style="margin-bottom:1.5rem;">Coastal Products</p>
+    <div class="coastal-products-grid">
+      <div class="coastal-prod-card">
+        <div class="coastal-prod-tag">Wall Art · Scroll</div>
+        <h4>Taranaki Surf Break Map</h4>
+        <p>Named surf breaks illustrated from above. Back Beach, Fitzroy, Oakura, Stent Rd, Kumera Patch — the local collector piece every surfer wants on their wall.</p>
+      </div>
+      <div class="coastal-prod-card">
+        <div class="coastal-prod-tag">Print Series</div>
+        <h4>NZ Fish Species Prints</h4>
+        <p>Naturalist field guide style. Snapper, kingfish, kahawai, trevally, blue cod, eel — individual prints or sold as sets of three and six.</p>
+      </div>
+      <div class="coastal-prod-card">
+        <div class="coastal-prod-tag">Canvas Scroll · Annual</div>
+        <h4>Taranaki Tide Chart Scroll</h4>
+        <p>Annual tide data rendered as beautiful wave bar chart art. Functional and decorative. Repeat buyers every year.</p>
+      </div>
+      <div class="coastal-prod-card">
+        <div class="coastal-prod-tag">Data Art</div>
+        <h4>Bathymetric Coast Map</h4>
+        <p>Ocean depth contours of the Taranaki coastline. Cartographic art for people who know this sea.</p>
+      </div>
+      <div class="coastal-prod-card">
+        <div class="coastal-prod-tag">Canvas Scroll · Functional</div>
+        <h4>Legal Fish Size Guide</h4>
+        <p>NZ legal catch sizes per species, illustrated. Practical, waterproof PVC. Gifted to fishers constantly. Stocked in tackle shops.</p>
+      </div>
+      <div class="coastal-prod-card">
+        <div class="coastal-prod-tag">Card Game</div>
+        <h4>NZ Fishing Card Game</h4>
+        <p>Species identification and catch scoring mechanics using NZ native fish. Educational and genuinely fun. Gift for fishers of all ages.</p>
+      </div>
+      <div class="coastal-prod-card">
+        <div class="coastal-prod-tag">Deck Art Panel</div>
+        <h4>Taranaki Surf Break Series</h4>
+        <p>One skateboard-shaped wood deck per named break. Collector series. One wall, six breaks, local identity.</p>
+      </div>
+      <div class="coastal-prod-card">
+        <div class="coastal-prod-tag">Oracle Deck</div>
+        <h4>Coastal Oracle — 36 Cards</h4>
+        <p>Ocean, tide, weather, and fish as oracle subjects. Companion to the North Eden oracle. Same format, coastal world.</p>
+      </div>
+      <div class="coastal-prod-card">
+        <div class="coastal-prod-tag">Vintage Poster</div>
+        <h4>Ride Taranaki</h4>
+        <p>Vintage travel poster aesthetic. "Ride Taranaki / New Plymouth" surf destination print. Tourism gift shop gold.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="taranaki-strip">
+    <div>
+      <p class="eyebrow ocean">New Plymouth, Taranaki</p>
+      <h2 class="section-title" style="color:var(--parchment);">Made Where the Mountain Meets the Sea</h2>
+      <p class="section-body">The Taranaki coastline is one of New Zealand's most distinctive — where a near-perfect volcanic cone drops to the Tasman Sea within 20km. This collection is made here, for here.</p>
+      <div style="margin-top:2rem;">
+        <button class="btn btn-outline-lt" onclick="showPage('studio')">About the Studio</button>
+      </div>
+    </div>
+    <div>
+      <p class="section-body" style="color:rgba(245,240,230,0.5);font-style:italic;font-size:1.1rem;line-height:1.9;">
+        "Fitzroy. Back Beach. Oakura. Stent Road. Kumera Patch. These aren't just coordinates — they're a local language. This collection speaks it."
+      </p>
+    </div>
+  </div>
+
+  <div class="newsletter-wrap">
+    <div class="newsletter-inner">
+      <p class="eyebrow light">Coastal Updates</p>
+      <h2 class="section-title">New Breaks, New Prints</h2>
+      <p>Be first to know when new coastal products drop.</p>
+      <div class="nform"><input type="email" placeholder="Your email address"><button>Subscribe</button></div>
+    </div>
+  </div>
+  <footer>
+    <div class="footer-grid">
+      <div class="footer-brand"><img src="/mnt/user-data/uploads/ALT_TITLE_2x.png" alt="North Eden"><p>Independent creative studio, New Plymouth, Taranaki, NZ.</p></div>
+      <div class="footer-col"><h4>Collections</h4><ul><li><a onclick="showPage('collections')">All Collections</a></li><li><a onclick="showPage('coastal')">Coastal</a></li><li><a onclick="showPage('children')">Children's</a></li><li><a onclick="showPage('experiences')">Experiences</a></li></ul></div>
+      <div class="footer-col"><h4>Studio</h4><ul><li><a onclick="showPage('studio')">About</a></li><li><a onclick="showPage('shop')">Shop</a></li><li><a onclick="showPage('contact')">Contact</a></li></ul></div>
+      <div class="footer-col"><h4>Find Us</h4><ul><li><a>Instagram</a></li><li><a>Itch.io</a></li><li><a>Kickstarter</a></li><li><a>Etsy</a></li></ul></div>
+    </div>
+    <div class="footer-base"><p>© 2026 North Eden · New Plymouth, Taranaki, Aotearoa NZ</p><p>northeden.co.nz</p></div>
+  </footer>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     PAGE: CHILDREN'S
+═══════════════════════════════════════════════════════════════ -->
+<div class="page" id="page-children">
+  <div class="children-hero">
+    <div style="position:relative;z-index:2;">
+      <p class="eyebrow" style="color:var(--olive-mist);">Collection 03</p>
+      <h1 style="font-family:var(--ff-display);font-size:clamp(2.5rem,6vw,5rem);font-weight:700;color:var(--parchment);">Children's World</h1>
+      <p style="font-size:1.1rem;font-style:italic;color:rgba(245,240,230,0.6);margin-top:0.6rem;max-width:520px;line-height:1.7;">Picture books, outdoor play mats, nature kits, and growth charts — for curious young minds on the Taranaki coast and beyond.</p>
+    </div>
+  </div>
+
+  <div class="children-content">
+    <p class="eyebrow">Picture Books</p>
+    <h2 class="section-title">Stories From This Place</h2>
+    <p class="section-body">Locally-set picture books for ages 3–7. Taranaki coastline, NZ native species, and stories that carry the same craft and curiosity as the rest of the studio — just with warmer colours and gentler hearts.</p>
+    <div class="books-grid" style="margin-top:2.5rem;">
+      <div class="book-card">
+        <div class="book-spine" style="background:var(--ocean);"></div>
+        <div class="book-card-content">
+          <span class="book-age">Ages 3–7 · 32pp</span>
+          <h3 class="book-title">The Taniwha of Taranaki</h3>
+          <p class="book-desc">A misunderstood taniwha in the waters off New Plymouth, befriended by a child who sees past the fear. Māori cultural story with coastal setting.</p>
+          <div class="book-icon">🌊</div>
+        </div>
+      </div>
+      <div class="book-card">
+        <div class="book-spine" style="background:var(--olive);"></div>
+        <div class="book-card-content">
+          <span class="book-age">Ages 3–6 · 32pp</span>
+          <h3 class="book-title">The Hermit Crab's Search</h3>
+          <p class="book-desc">A hermit crab moving from shell to shell along Back Beach tide pools. Each shell a different home. A story about belonging and finding where you fit.</p>
+          <div class="book-icon">🐚</div>
+        </div>
+      </div>
+      <div class="book-card">
+        <div class="book-spine" style="background:var(--tan);"></div>
+        <div class="book-card-content">
+          <span class="book-age">Ages 4–7 · 32pp</span>
+          <h3 class="book-title">The Life of a Wave</h3>
+          <p class="book-desc">A wave personified — travelling from the deep ocean all the way to the shore at Fitzroy Beach. A lyrical journey about movement and arrival.</p>
+          <div class="book-icon">🌊</div>
+        </div>
+      </div>
+      <div class="book-card">
+        <div class="book-spine" style="background:var(--bark);"></div>
+        <div class="book-card-content">
+          <span class="book-age">Ages 4–8 · 32pp</span>
+          <h3 class="book-title">The Fishing Trip</h3>
+          <p class="book-desc">A child and grandparent fishing off the New Plymouth whitewater walk. An intergenerational story about patience, story-telling, and the sea.</p>
+          <div class="book-icon">🎣</div>
+        </div>
+      </div>
+      <div class="book-card">
+        <div class="book-spine" style="background:var(--sage);"></div>
+        <div class="book-card-content">
+          <span class="book-age">Ages 3–7 · 32pp</span>
+          <h3 class="book-title">Lost Whale, Found Star</h3>
+          <p class="book-desc">A whale navigates home using stars and ocean currents. Navigation, orientation, and the kindness of the sea. Ties to the North Eden compass theme.</p>
+          <div class="book-icon">🐋</div>
+        </div>
+      </div>
+      <div class="book-card">
+        <div class="book-spine" style="background:var(--olive-deep);"></div>
+        <div class="book-card-content">
+          <span class="book-age">Ages 4–7 · 32pp</span>
+          <h3 class="book-title">The Stone Collector</h3>
+          <p class="book-desc">A child who collects one stone from every Taranaki beach. Fitzroy, Back Beach, Oakura, Tongaporutu — the coastline woven into the story naturally.</p>
+          <div class="book-icon">🪨</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="playmat-section">
+    <div class="playmat-inner">
+      <p class="eyebrow">PVC Canvas Play Products</p>
+      <h2 class="section-title">Outdoors, Unrolled</h2>
+      <p class="section-body">Printed on durable, waterproof PVC canvas from in-house stock. Rolls up for transport. Wipes clean. Built for real outdoor use on Taranaki beaches, backyards, and playgrounds.</p>
+      <div class="playmat-grid">
+        <div class="playmat-card">
+          <div class="playmat-icon">🌿</div>
+          <h4>Nature Loose Parts Scene</h4>
+          <p>Large illustrated ocean floor, rock pool, or forest scene. Children populate it with shells, stones, leaves, and seed pods they collect. Open-ended, no rules, Reggio Emilia play.</p>
+        </div>
+        <div class="playmat-card">
+          <div class="playmat-icon">🔍</div>
+          <h4>Rock Pool Bingo Mat</h4>
+          <p>Illustrated grid of coastal species. Kids tick off what they find at real rock pools. Waterproof PVC wipes clean. Makes every beach trip an adventure.</p>
+        </div>
+        <div class="playmat-card">
+          <div class="playmat-icon">📏</div>
+          <h4>Children's Growth Chart</h4>
+          <p>Height measurement scroll with coastal/nature illustrated theme. A nursery staple, giftable, evergreen. Records the years as kids grow alongside the illustrations.</p>
+        </div>
+        <div class="playmat-card">
+          <div class="playmat-icon">🗺️</div>
+          <h4>Treasure Map Game</h4>
+          <p>Printed map layout with clue cards. Different map per edition. Kids follow the map around a yard or park to find the treasure. Every scroll is a new adventure.</p>
+        </div>
+        <div class="playmat-card">
+          <div class="playmat-icon">🐍</div>
+          <h4>Giant Snakes &amp; Ladders</h4>
+          <p>NZ coastal theme — eels as snakes, seaweed fronds as ladders. Rolled out on any flat surface. Stones and shells as playing pieces. Classic game, local character.</p>
+        </div>
+        <div class="playmat-card">
+          <div class="playmat-icon">🎨</div>
+          <h4>Chalk Activity Mat</h4>
+          <p>Faint outlines for kids to colour with chalk or washable paint outdoors. Wipes clean with a hose. Reusable creative surface for any outdoor space.</p>
+        </div>
+        <div class="playmat-card">
+          <div class="playmat-icon">🌱</div>
+          <h4>Mud Kitchen Recipe Mat</h4>
+          <p>Illustrated recipe board for outdoor play kitchens. Kids "cook" using natural ingredients following the illustrated steps. Joins the conscious outdoor play market.</p>
+        </div>
+        <div class="playmat-card">
+          <div class="playmat-icon">🔤</div>
+          <h4>Learning Scrolls</h4>
+          <p>Alphabet, numbers, days and months — illustrated with coastal nature themes. Educational wall scrolls for nurseries and early learning spaces. Sets of 3 available.</p>
+        </div>
+      </div>
+      <div style="margin-top:2.5rem;display:flex;gap:1rem;flex-wrap:wrap;">
+        <button class="btn btn-primary" onclick="showPage('shop')">View Shop</button>
+        <button class="btn btn-outline" onclick="showPage('contact')">Wholesale Enquiry</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="newsletter-wrap">
+    <div class="newsletter-inner">
+      <p class="eyebrow light">Children's Releases</p>
+      <h2 class="section-title">New Books &amp; Play Kits</h2>
+      <p>Be first to hear about new picture books, play mat designs, and nature kit releases.</p>
+      <div class="nform"><input type="email" placeholder="Your email address"><button>Subscribe</button></div>
+    </div>
+  </div>
+  <footer>
+    <div class="footer-grid">
+      <div class="footer-brand"><img src="/mnt/user-data/uploads/ALT_TITLE_2x.png" alt="North Eden"><p>Independent creative studio, New Plymouth, Taranaki, NZ.</p></div>
+      <div class="footer-col"><h4>Collections</h4><ul><li><a onclick="showPage('collections')">All Collections</a></li><li><a onclick="showPage('coastal')">Coastal</a></li><li><a onclick="showPage('children')">Children's</a></li><li><a onclick="showPage('experiences')">Experiences</a></li></ul></div>
+      <div class="footer-col"><h4>Studio</h4><ul><li><a onclick="showPage('studio')">About</a></li><li><a onclick="showPage('shop')">Shop</a></li><li><a onclick="showPage('contact')">Contact</a></li></ul></div>
+      <div class="footer-col"><h4>Find Us</h4><ul><li><a>Instagram</a></li><li><a>Itch.io</a></li><li><a>Kickstarter</a></li><li><a>Etsy</a></li></ul></div>
+    </div>
+    <div class="footer-base"><p>© 2026 North Eden · New Plymouth, Taranaki, Aotearoa NZ</p><p>northeden.co.nz</p></div>
+  </footer>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     PAGE: EXPERIENCES
+═══════════════════════════════════════════════════════════════ -->
+<div class="page" id="page-experiences">
+  <div class="exp-hero">
+    <div style="position:relative;z-index:2;">
+      <p class="eyebrow" style="color:var(--sage);">Collection 05</p>
+      <h1 style="font-family:var(--ff-display);font-size:clamp(2.5rem,6vw,5rem);font-weight:700;color:var(--parchment);">Escape Experiences</h1>
+      <p style="font-size:1.1rem;font-style:italic;color:rgba(245,240,230,0.45);margin-top:0.6rem;max-width:540px;line-height:1.7;">Narrative puzzle boxes, mystery-by-mail adventures, and immersive experiences you open at your kitchen table. Physical artefacts, illustrated documents, cipher keys, and stories that unfold as you solve.</p>
+    </div>
+  </div>
+
+  <div class="exp-content">
+    <p class="eyebrow">Experiences</p>
+    <h2 class="section-title">Open the Box.<br>Enter the World.</h2>
+    <p class="section-body" style="max-width:620px;">Every escape experience is a physical object designed to be held, unfolded, decoded, and solved. No screen required. All produced in-house in New Plymouth using the same craft and illustration that runs through everything North Eden makes.</p>
+
+    <div class="exp-products" style="margin-top:3rem;">
+      <div class="exp-card exp-card-1">
+        <div class="exp-card-num">01</div>
+        <p class="eyebrow">Maritime Mystery · 1–4 Players</p>
+        <h3>The Wreck Box</h3>
+        <p>A coastal maritime escape experience set in a fictional Taranaki shipwreck. The box contains aged illustrated charts, a captain's log, a cipher wheel, evidence cards, and a wax-sealed final solution envelope. 2–3 hours.</p>
+        <div class="exp-card-detail">
+          <div class="exp-detail-item">Illustrated Artefacts · Cipher Wheel · Captain's Log Zine · Evidence Cards</div>
+          <div style="margin-top:1rem;"><button class="btn btn-outline-lt">Coming Soon</button></div>
+        </div>
+      </div>
+
+      <div class="exp-card exp-card-2">
+        <div class="exp-card-num">02</div>
+        <p class="eyebrow">Mystery by Mail · 6 Episodes</p>
+        <h3>The North Eden Correspondence</h3>
+        <p>A 6-episode mystery adventure delivered by post. Each envelope contains an in-world letter, one illustrated clue, one cipher or code, and a fragment of an unfolding map. Sold as a complete 6-envelope bundle or monthly subscription.</p>
+        <div class="exp-card-detail">
+          <div class="exp-detail-item">6 Illustrated Envelopes · Map Fragments · Cipher Keys · In-World Letters</div>
+          <div style="margin-top:1rem;"><button class="btn btn-outline-lt">Notify Me</button></div>
+        </div>
+      </div>
+
+      <div class="exp-card exp-card-3">
+        <div class="exp-card-num">03</div>
+        <p class="eyebrow">Children's · Ages 7–10 · 4 Weeks</p>
+        <h3>Mystery Letters for Kids</h3>
+        <p>A 4-week mystery adventure for children, delivered weekly by post. Each letter arrives from an in-world character — a ship's navigator, a lighthouse keeper, a marine biologist — with a simple puzzle or code to crack. Best gift you'll ever give a curious kid.</p>
+        <div class="exp-card-detail">
+          <div class="exp-detail-item">4 Weekly Letters · Simple Puzzles · Illustrated Characters · Story Conclusion</div>
+          <div style="margin-top:1rem;"><button class="btn btn-outline-lt">Notify Me</button></div>
+        </div>
+      </div>
+
+      <div class="exp-card exp-card-4">
+        <div class="exp-card-num">04</div>
+        <p class="eyebrow">TTRPG Hybrid · 1–4 Players</p>
+        <h3>The Cold Case of Coldfen</h3>
+        <p>A puzzle experience that blurs the line between escape room and tabletop RPG. Solve the mystery of a silent village using illustrated clues, a cipher key printed in the zine, and a hand-drawn map. No game master required. 2–4 hours.</p>
+        <div class="exp-card-detail">
+          <div class="exp-detail-item">Zine Rulebook · Illustrated Map · Cipher Key · Evidence Booklet · Solo or Group</div>
+          <div style="margin-top:1rem;"><button class="btn btn-outline-lt">Coming Soon</button></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="exp-how">
+    <div class="exp-how-inner">
+      <p class="eyebrow">How It Works</p>
+      <h2 class="section-title">No App. No Screen. Just the Box.</h2>
+      <div class="exp-how-grid">
+        <div class="exp-how-step">
+          <div class="exp-how-num">01</div>
+          <h4>It Arrives</h4>
+          <p>A sealed box or envelope arrives at your door. It looks like it came from somewhere else — somewhere with secrets. Wax seals. Aged paper. The feeling starts before you open it.</p>
+        </div>
+        <div class="exp-how-step">
+          <div class="exp-how-num">02</div>
+          <h4>You Solve</h4>
+          <p>Work through illustrated clues, decode ciphers, piece together the map. Each element is a physical object — something to hold, unfold, and examine. 2–4 hours per experience.</p>
+        </div>
+        <div class="exp-how-step">
+          <div class="exp-how-num">03</div>
+          <h4>The World Opens</h4>
+          <p>Crack the final puzzle. Open the sealed envelope. The story resolves — or takes a turn you didn't expect. The artefacts stay with you after. Not everything gets thrown away.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="newsletter-wrap">
+    <div class="newsletter-inner">
+      <p class="eyebrow light">Escape First</p>
+      <h2 class="section-title">Be First Through the Door</h2>
+      <p>Experiences sell in limited runs. Get notified before public release.</p>
+      <div class="nform"><input type="email" placeholder="Your email address"><button>Subscribe</button></div>
+    </div>
+  </div>
+  <footer>
+    <div class="footer-grid">
+      <div class="footer-brand"><img src="/mnt/user-data/uploads/ALT_TITLE_2x.png" alt="North Eden"><p>Independent creative studio, New Plymouth, Taranaki, NZ.</p></div>
+      <div class="footer-col"><h4>Collections</h4><ul><li><a onclick="showPage('collections')">All Collections</a></li><li><a onclick="showPage('coastal')">Coastal</a></li><li><a onclick="showPage('children')">Children's</a></li><li><a onclick="showPage('experiences')">Experiences</a></li></ul></div>
+      <div class="footer-col"><h4>Studio</h4><ul><li><a onclick="showPage('studio')">About</a></li><li><a onclick="showPage('shop')">Shop</a></li><li><a onclick="showPage('contact')">Contact</a></li></ul></div>
+      <div class="footer-col"><h4>Find Us</h4><ul><li><a>Instagram</a></li><li><a>Itch.io</a></li><li><a>Kickstarter</a></li><li><a>Etsy</a></li></ul></div>
+    </div>
+    <div class="footer-base"><p>© 2026 North Eden · New Plymouth, Taranaki, Aotearoa NZ</p><p>northeden.co.nz</p></div>
+  </footer>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     PAGE: STUDIO
+═══════════════════════════════════════════════════════════════ -->
+<div class="page" id="page-studio">
+  <div class="studio-hero">
+    <div style="position:absolute;inset:0;background-image:linear-gradient(rgba(90,107,58,0.05) 1px,transparent 1px),linear-gradient(90deg,rgba(90,107,58,0.05) 1px,transparent 1px);background-size:56px 56px;"></div>
+    <div class="studio-hero-glow"></div>
+    <div style="position:relative;z-index:2;">
+      <p class="eyebrow">The Maker</p>
+      <h1 style="font-family:var(--ff-display);font-size:clamp(2.5rem,6vw,5rem);font-weight:700;color:var(--bark);">The Studio</h1>
+    </div>
+  </div>
+
+  <div class="studio-content">
+    <div class="studio-story">
+      <div>
+        <p class="eyebrow">Who We Are</p>
+        <h2 class="section-title">One Hand.<br>Every Stage.</h2>
+        <p class="section-body">North Eden is a one-person creative studio operating from New Plymouth, Taranaki, Aotearoa New Zealand. One hand behind the fiction, the illustration, the games, the printing, and the packing.</p>
+        <p class="section-body" style="margin-top:1rem;">The name carries a deliberate tension — the cold north and the lost garden. That friction lives in everything made here: dark fiction and coastal brightness, mythic games and children's books, escape boxes and oracle cards.</p>
+        <p class="section-body" style="margin-top:1rem;">No middlemen. No outsourced production. From first sketch to shipped object, it's one process, one place, one maker.</p>
+        <div style="margin-top:2rem;display:flex;gap:1rem;flex-wrap:wrap;">
+          <button class="btn btn-primary" onclick="showPage('contact')">Get in Touch</button>
+          <button class="btn btn-outline" onclick="showPage('shop')">Visit the Shop</button>
+        </div>
+      </div>
+      <div class="studio-visual-wrap">
+        <img src="/mnt/user-data/uploads/Screenshot_2026-02-24_at_11_06_10_AM.png" alt="">
+      </div>
+    </div>
+
+    <div class="studio-values">
+      <div class="value-card">
+        <h4>In-House Production</h4>
+        <p>Everything printed, cut, folded, bound, and assembled on-site in Taranaki. Professional equipment means professional results without factory minimums or outsourced quality compromises.</p>
+      </div>
+      <div class="value-card">
+        <h4>Aotearoa Made</h4>
+        <p>Designed and produced in New Zealand. The coastal collection is rooted in Taranaki specifically — its breaks, its species, its people. Local identity isn't a marketing angle, it's just accurate.</p>
+      </div>
+      <div class="value-card">
+        <h4>Craft Over Volume</h4>
+        <p>Limited editions, signed and numbered. Not because of scarcity marketing — because one person can only make so much, and that makes each piece worth something different.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="studio-process-full">
+    <div class="studio-process-inner">
+      <p class="eyebrow">How It's Made</p>
+      <h2 class="section-title">The Process</h2>
+      <div class="process-timeline">
+        <div class="timeline-item">
+          <div class="timeline-num">01</div>
+          <div class="timeline-content">
+            <h4>Concept &amp; World-Building</h4>
+            <p>Every project starts from the world it inhabits — whether that's a fictional dark fantasy setting, the Taranaki coastline, or a child's first encounter with a tide pool. Character, story, game systems, or visual language all develop before a line is drawn.</p>
+          </div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-num">02</div>
+          <div class="timeline-content">
+            <h4>Illustration &amp; Design</h4>
+            <p>All illustration and art direction is handled in-house. The North Eden visual language — naturalist field guide meets dark mythology — carries across every collection. Artwork is built for print from the first mark: CMYK, 300dpi, screen-print-ready where needed.</p>
+          </div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-num">03</div>
+          <div class="timeline-content">
+            <h4>Print &amp; Production</h4>
+            <p>Books, game components, scrolls, deck panels, play mats — all produced on professional machines in Taranaki. PVC canvas, card stock, art paper, and board all come through the same studio. Screen printing is the next production capability being added.</p>
+          </div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-num">04</div>
+          <div class="timeline-content">
+            <h4>Finishing &amp; Packing</h4>
+            <p>Numbered, signed, sealed. Wax seals on escape box envelopes. Kraft tubes for scrolls. Every order packed by hand. Wholesale and stockist enquiries welcome — particularly for local Taranaki retailers, gift shops, and surf/tackle shops.</p>
+          </div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-num">05</div>
+          <div class="timeline-content">
+            <h4>Direct to You</h4>
+            <p>Sold direct via northeden.co.nz, Itch.io for digital products, and in person at Taranaki markets and events. No retail markup. One step from the studio to your hands.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="newsletter-wrap">
+    <div class="newsletter-inner">
+      <p class="eyebrow light">Studio Updates</p>
+      <h2 class="section-title">Follow the Work</h2>
+      <p>Behind-the-scenes process, new releases, and early access for subscribers.</p>
+      <div class="nform"><input type="email" placeholder="Your email address"><button>Subscribe</button></div>
+    </div>
+  </div>
+  <footer>
+    <div class="footer-grid">
+      <div class="footer-brand"><img src="/mnt/user-data/uploads/ALT_TITLE_2x.png" alt="North Eden"><p>Independent creative studio, New Plymouth, Taranaki, NZ.</p></div>
+      <div class="footer-col"><h4>Collections</h4><ul><li><a onclick="showPage('collections')">All Collections</a></li><li><a onclick="showPage('coastal')">Coastal</a></li><li><a onclick="showPage('children')">Children's</a></li><li><a onclick="showPage('experiences')">Experiences</a></li></ul></div>
+      <div class="footer-col"><h4>Studio</h4><ul><li><a onclick="showPage('studio')">About</a></li><li><a onclick="showPage('shop')">Shop</a></li><li><a onclick="showPage('contact')">Contact</a></li></ul></div>
+      <div class="footer-col"><h4>Find Us</h4><ul><li><a>Instagram</a></li><li><a>Itch.io</a></li><li><a>Kickstarter</a></li><li><a>Etsy</a></li></ul></div>
+    </div>
+    <div class="footer-base"><p>© 2026 North Eden · New Plymouth, Taranaki, Aotearoa NZ</p><p>northeden.co.nz</p></div>
+  </footer>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     PAGE: SHOP
+═══════════════════════════════════════════════════════════════ -->
+<div class="page" id="page-shop">
+  <div class="shop-hero">
+    <div style="position:absolute;inset:0;background-image:radial-gradient(circle at 30% 80%,rgba(90,107,58,0.15) 0%,transparent 50%);"></div>
+    <div style="position:relative;z-index:2;">
+      <p class="eyebrow light">northeden.co.nz</p>
+      <h1 style="font-family:var(--ff-display);font-size:clamp(2rem,5vw,4rem);font-weight:700;color:var(--parchment);">The Shop</h1>
+    </div>
+  </div>
+
+  <div class="shop-content">
+    <div class="shop-filters">
+      <button class="filter-btn active">All</button>
+      <button class="filter-btn">Fiction</button>
+      <button class="filter-btn">Coastal</button>
+      <button class="filter-btn">Children's</button>
+      <button class="filter-btn">Games</button>
+      <button class="filter-btn">Experiences</button>
+      <button class="filter-btn">Art &amp; Prints</button>
+      <button class="filter-btn">Canvas Scrolls</button>
+    </div>
+
+    <p style="font-family:var(--ff-mono);font-size:0.54rem;letter-spacing:0.25em;text-transform:uppercase;color:var(--sage);margin-bottom:2rem;">Shop opens with first releases — join the mailing list for launch notification</p>
+
+    <div class="shop-grid">
+      <div class="shop-card">
+        <div class="shop-card-img"><div class="shop-card-img-inner">🗝️</div></div>
+        <div class="shop-card-info">
+          <div class="shop-card-cat">Escape Experience</div>
+          <div class="shop-card-name">The Wreck Box</div>
+          <div class="shop-card-price">Coming Soon</div>
+        </div>
+      </div>
+      <div class="shop-card">
+        <div class="shop-card-img"><div class="shop-card-img-inner">📜</div></div>
+        <div class="shop-card-info">
+          <div class="shop-card-cat">TTRPG Zine</div>
+          <div class="shop-card-name">The Wandering Dark — Issue 01</div>
+          <div class="shop-card-price">Coming Soon</div>
+        </div>
+      </div>
+      <div class="shop-card">
+        <div class="shop-card-img"><div class="shop-card-img-inner">🗺️</div></div>
+        <div class="shop-card-info">
+          <div class="shop-card-cat">Canvas Scroll · Coastal</div>
+          <div class="shop-card-name">Taranaki Surf Break Map</div>
+          <div class="shop-card-price">Coming Soon</div>
+        </div>
+      </div>
+      <div class="shop-card">
+        <div class="shop-card-img"><div class="shop-card-img-inner">🐟</div></div>
+        <div class="shop-card-info">
+          <div class="shop-card-cat">Art Print · Coastal</div>
+          <div class="shop-card-name">NZ Fish Species Set of 3</div>
+          <div class="shop-card-price">Coming Soon</div>
+        </div>
+      </div>
+      <div class="shop-card">
+        <div class="shop-card-img"><div class="shop-card-img-inner">🌊</div></div>
+        <div class="shop-card-info">
+          <div class="shop-card-cat">Children's · Picture Book</div>
+          <div class="shop-card-name">The Taniwha of Taranaki</div>
+          <div class="shop-card-price">Coming Soon</div>
+        </div>
+      </div>
+      <div class="shop-card">
+        <div class="shop-card-img"><div class="shop-card-img-inner">🔮</div></div>
+        <div class="shop-card-info">
+          <div class="shop-card-cat">Oracle Deck</div>
+          <div class="shop-card-name">The North Eden Oracle — 36 Cards</div>
+          <div class="shop-card-price">Coming Soon</div>
+        </div>
+      </div>
+      <div class="shop-card">
+        <div class="shop-card-img"><div class="shop-card-img-inner">🛹</div></div>
+        <div class="shop-card-info">
+          <div class="shop-card-cat">Deck Art Panel · Limited</div>
+          <div class="shop-card-name">The North Eden Standard — Deck 05</div>
+          <div class="shop-card-price">Coming Soon</div>
+        </div>
+      </div>
+      <div class="shop-card">
+        <div class="shop-card-img"><div class="shop-card-img-inner">🌿</div></div>
+        <div class="shop-card-info">
+          <div class="shop-card-cat">Children's · Play Mat</div>
+          <div class="shop-card-name">Nature Loose Parts Scene Mat</div>
+          <div class="shop-card-price">Coming Soon</div>
+        </div>
+      </div>
+    </div>
+
+    <div style="margin-top:4rem;padding:3rem;background:var(--olive-mist);text-align:center;">
+      <p class="eyebrow" style="text-align:center;">Shop Opening Soon</p>
+      <h3 style="font-family:var(--ff-display);font-size:1.6rem;color:var(--bark);margin-bottom:0.8rem;">Join the Mailing List</h3>
+      <p style="font-size:1rem;color:var(--bark-mid);font-style:italic;margin-bottom:1.5rem;">Subscribers get early access and launch discounts on first releases.</p>
+      <div class="nform" style="max-width:360px;margin:0 auto;">
+        <input type="email" placeholder="Your email address">
+        <button>Notify Me</button>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <div class="footer-grid">
+      <div class="footer-brand"><img src="/mnt/user-data/uploads/ALT_TITLE_2x.png" alt="North Eden"><p>Independent creative studio, New Plymouth, Taranaki, NZ.</p></div>
+      <div class="footer-col"><h4>Collections</h4><ul><li><a onclick="showPage('collections')">All Collections</a></li><li><a onclick="showPage('coastal')">Coastal</a></li><li><a onclick="showPage('children')">Children's</a></li><li><a onclick="showPage('experiences')">Experiences</a></li></ul></div>
+      <div class="footer-col"><h4>Studio</h4><ul><li><a onclick="showPage('studio')">About</a></li><li><a onclick="showPage('shop')">Shop</a></li><li><a onclick="showPage('contact')">Contact</a></li></ul></div>
+      <div class="footer-col"><h4>Find Us</h4><ul><li><a>Instagram</a></li><li><a>Itch.io</a></li><li><a>Kickstarter</a></li><li><a>Etsy</a></li></ul></div>
+    </div>
+    <div class="footer-base"><p>© 2026 North Eden · New Plymouth, Taranaki, Aotearoa NZ</p><p>northeden.co.nz</p></div>
+  </footer>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     PAGE: CONTACT
+═══════════════════════════════════════════════════════════════ -->
+<div class="page" id="page-contact">
+  <div class="contact-wrap">
+    <div class="contact-grid">
+      <div class="contact-form-wrap">
+        <p class="eyebrow">Get in Touch</p>
+        <h2 class="section-title">Say Hello</h2>
+        <p class="section-body">Wholesale enquiries, stockist interest, commissions, collaborations, or just to say hello from down the coast — all welcome.</p>
+        <div style="margin-top:2rem;">
+          <div class="form-group">
+            <label>Your Name</label>
+            <input type="text" placeholder="Name">
+          </div>
+          <div class="form-group">
+            <label>Email Address</label>
+            <input type="email" placeholder="email@example.com">
+          </div>
+          <div class="form-group">
+            <label>Enquiry Type</label>
+            <select>
+              <option>General</option>
+              <option>Wholesale / Stockist</option>
+              <option>Commission / Custom Order</option>
+              <option>Collaboration</option>
+              <option>Press / Media</option>
+              <option>Other</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Message</label>
+            <textarea placeholder="What's on your mind..."></textarea>
+          </div>
+          <button class="btn btn-primary" style="width:100%">Send Message</button>
+        </div>
+      </div>
+      <div class="contact-info">
+        <h3>North Eden Studio</h3>
+        <div class="contact-info-item">
+          <div class="contact-info-label">Location</div>
+          <div class="contact-info-value">New Plymouth, Taranaki<br>Aotearoa New Zealand</div>
+        </div>
+        <div class="contact-info-item">
+          <div class="contact-info-label">Website</div>
+          <div class="contact-info-value">northeden.co.nz</div>
+        </div>
+        <div class="contact-info-item">
+          <div class="contact-info-label">Wholesale Enquiries</div>
+          <div class="contact-info-value">Stockist and wholesale arrangements welcome — particularly for local Taranaki retailers, surf shops, gift shops, and independent bookshops.</div>
+        </div>
+        <div class="contact-info-item">
+          <div class="contact-info-label">Commissions</div>
+          <div class="contact-info-value">Custom illustration and print projects considered. Get in touch with your brief and timeline.</div>
+        </div>
+        <div style="margin-top:2rem; padding:1.5rem; background:var(--olive-mist);">
+          <p class="eyebrow">Mailing List</p>
+          <p style="font-size:0.95rem;color:var(--bark-mid);line-height:1.7;margin:0.5rem 0 1rem;">The best way to stay across new releases, early access, and studio news.</p>
+          <div class="nform" style="max-width:300px;">
+            <input type="email" placeholder="Your email">
+            <button>Join</button>
+          </div>
+        </div>
+        <div class="contact-social">
+          <a class="social-link">Instagram</a>
+          <a class="social-link">Itch.io</a>
+          <a class="social-link">Kickstarter</a>
+          <a class="social-link">Etsy</a>
+        </div>
+      </div>
+    </div>
+  </div>
+  <footer>
+    <div class="footer-grid">
+      <div class="footer-brand"><img src="/mnt/user-data/uploads/ALT_TITLE_2x.png" alt="North Eden"><p>Independent creative studio, New Plymouth, Taranaki, NZ.</p></div>
+      <div class="footer-col"><h4>Collections</h4><ul><li><a onclick="showPage('collections')">All Collections</a></li><li><a onclick="showPage('coastal')">Coastal</a></li><li><a onclick="showPage('children')">Children's</a></li><li><a onclick="showPage('experiences')">Experiences</a></li></ul></div>
+      <div class="footer-col"><h4>Studio</h4><ul><li><a onclick="showPage('studio')">About</a></li><li><a onclick="showPage('shop')">Shop</a></li><li><a onclick="showPage('contact')">Contact</a></li></ul></div>
+      <div class="footer-col"><h4>Find Us</h4><ul><li><a>Instagram</a></li><li><a>Itch.io</a></li><li><a>Kickstarter</a></li><li><a>Etsy</a></li></ul></div>
+    </div>
+    <div class="footer-base"><p>© 2026 North Eden · New Plymouth, Taranaki, Aotearoa NZ</p><p>northeden.co.nz</p></div>
+  </footer>
+</div>
+
+<!-- ═══════════════════════════ JS ═══════════════════════════ -->
+<script>
+function showPage(name) {
+  // hide all pages
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  // show target
+  const target = document.getElementById('page-' + name);
+  if (target) { target.classList.add('active'); }
+  // scroll to top
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  // update nav active state
+  document.querySelectorAll('.nav-links a').forEach(a => {
+    a.classList.remove('active');
+  });
+  // close mobile nav
+  const nl = document.getElementById('nav-links');
+  if (nl) nl.classList.remove('open');
+}
+
+function toggleNav() {
+  const nl = document.getElementById('nav-links');
+  nl.classList.toggle('open');
+}
+
+// shop filter buttons (visual only)
+document.querySelectorAll('.filter-btn').forEach(btn => {
+  btn.addEventListener('click', function() {
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    this.classList.add('active');
+  });
+});
+
+// nav scroll effect
+window.addEventListener('scroll', () => {
+  const nav = document.getElementById('main-nav');
+  if (window.scrollY > 40) {
+    nav.style.background = 'rgba(245,240,230,0.98)';
+    nav.style.boxShadow = '0 1px 0 rgba(221,212,188,0.8)';
+  } else {
+    nav.style.background = '';
+    nav.style.boxShadow = '';
+  }
+});
+</script>
+</body>
+</html>
